@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Display\LiveDisplay;
+use App\Display\DisplayPage;
 use App\Display\Pairing\DisplayCookies;
 use App\Display\Pairing\PairedScreen;
 use App\Display\Pairing\PairingCode;
@@ -34,7 +34,7 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
  */
 final class DisplayController extends AbstractController
 {
-    use LiveDisplayRendering;
+    use DisplayPageRendering;
 
     public function __construct(
         private readonly ScreenPairing $screenPairing,
@@ -47,7 +47,7 @@ final class DisplayController extends AbstractController
     #[Route('/display', name: 'app_display', defaults: [FramedPageToolbarListener::WITHOUT_TOOLBAR => true], methods: ['GET'])]
     public function show(
         Request $request,
-        LiveDisplay $liveDisplay,
+        DisplayPage $displayPage,
         #[CurrentUser] ?UserInterface $user,
         #[MapQueryParameter] bool $fragment = false,
     ): Response {
@@ -57,9 +57,9 @@ final class DisplayController extends AbstractController
             return $fragment ? new Response(null, Response::HTTP_UNAUTHORIZED) : $this->pairingPage($request);
         }
 
-        return $this->renderLiveDisplay(
+        return $this->renderDisplayPage(
             $screen->device,
-            $liveDisplay->forDevice($screen->device),
+            $displayPage->forDevice($screen->device),
             $fragment,
             $this->generateUrl('app_display', ['fragment' => 1]),
         );
