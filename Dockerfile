@@ -7,7 +7,7 @@
 # nouvelle base arrive par une PR de Dependabot. Seul un paquet mis à jour
 # depuis les dépôts Alpine (libxml2, ci-dessous) prend la version du jour du
 # build plutôt que celle du digest.
-FROM dunglas/frankenphp:1-php8.5-alpine@sha256:0b064e00fd2cc0c72546da62f02daeee709635879730d34cbde1922ea43e6b94 AS base
+FROM dunglas/frankenphp:1-php8.5-alpine@sha256:45b44e677ae199015523e2e4d4a3543cf852d15e9c2aa6dca0f441a959f749dc AS base
 
 WORKDIR /app
 
