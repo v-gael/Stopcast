@@ -55,11 +55,8 @@ final class DisplayPreviewTest extends WebTestCase
         $crawler = $this->client->request('GET', $this->devicePreview());
 
         self::assertResponseIsSuccessful();
-        // Page autonome : ni navigation ni pied de page de l'espace web.
         self::assertSelectorNotExists('header, nav, footer');
-        // Chaque écran porte le libellé de son quai, ou à défaut le nom du quai.
         self::assertSame(['Gare', 'CENTRE VILLE'], $crawler->filter('.screen .screen__stop')->each(static fn (Crawler $stop): string => $stop->text()));
-        // Un seul écran visible à la fois, le premier de la rotation.
         self::assertSame([null, ''], $crawler->filter('.screen')->each(static fn (Crawler $screen): ?string => $screen->attr('hidden')));
         self::assertCount(DisplayPage::PASSAGES_PER_SCREEN, $crawler->filter('.screen')->first()->filter('.passage'));
         self::assertSame('display', $crawler->filter('body')->attr('data-controller'));
@@ -159,7 +156,6 @@ final class DisplayPreviewTest extends WebTestCase
         self::assertResponseHeaderSame('X-Frame-Options', 'SAMEORIGIN');
         self::assertStringContainsString("frame-ancestors 'self'", (string) $this->client->getResponse()->headers->get('Content-Security-Policy'));
 
-        // Les autres pages restent interdites dans un cadre.
         $this->client->request('GET', \sprintf('/devices/%d', $this->device->getId()));
 
         self::assertResponseHeaderSame('X-Frame-Options', 'DENY');
@@ -206,8 +202,6 @@ final class DisplayPreviewTest extends WebTestCase
 
     public function testLivePreviewRotatesTheRealPassagesOfTheActiveConfigurations(): void
     {
-        // Heure figée : le délai affiché ne perd pas une minute si une seconde
-        // passe entre le rafraîchissement de l'index et la requête.
         self::mockTime(new \DateTimeImmutable());
         $this->configure('Gare', 'GARE ROUTIERE', routeShortName: 'L4');
         $this->configure('Masquée', 'MAIRIE', position: 1, active: false, routeShortName: 'L7');
@@ -217,7 +211,6 @@ final class DisplayPreviewTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSame(['Gare'], $crawler->filter('.screen .screen__stop')->each(static fn (Crawler $stop): string => $stop->text()));
-        // Les deux passages du flux simulé (RealtimeFeedMock), pas ceux d'exemple.
         self::assertSame(['L4', 'L4'], $crawler->filter('.passage__route')->each(static fn (Crawler $route): string => $route->text()));
         self::assertSame(['3 min', '12 min'], $crawler->filter('.passage__minutes')->each(static fn (Crawler $minutes): string => $minutes->text()));
         self::assertSame($this->liveDevicePreview().'?fragment=1', $crawler->filter('body')->attr('data-display-url-value'));
@@ -234,7 +227,6 @@ final class DisplayPreviewTest extends WebTestCase
         $crawler = $this->client->getCrawler();
         self::assertCount(0, $crawler->filter('.passage'));
         self::assertSame(['Pas de passage prévu actuellement'], $crawler->filter('.screen__message:not([hidden])')->each(static fn (Crawler $message): string => $message->text()));
-        // Pictogramme vectoriel décoratif, de la couleur du texte.
         $noBus = $crawler->filter('.screen__message:not([hidden]) svg.screen__no-bus');
         self::assertCount(1, $noBus);
         self::assertSame('true', $noBus->attr('aria-hidden'));
@@ -259,14 +251,12 @@ final class DisplayPreviewTest extends WebTestCase
         $this->removePassageIndex();
         $logs = $this->appLogs();
 
-        // Le rafraîchissement échoue : l'aperçu garde ce qu'il affichait.
         $this->client->request('GET', $this->liveDevicePreview().'?fragment=1');
 
         self::assertResponseStatusCodeSame(503);
         self::assertSame('', (string) $this->client->getResponse()->getContent());
         self::assertFalse($logs->hasWarningThatContains('GTFS-RT feed unavailable.'));
 
-        // Premier chargement : l'écran « indisponible », qui réessaie.
         $crawler = $this->client->request('GET', $this->liveDevicePreview());
 
         self::assertResponseIsSuccessful();
@@ -318,10 +308,6 @@ final class DisplayPreviewTest extends WebTestCase
         self::assertResponseRedirects('/');
     }
 
-    /**
-     * Un aperçu resté ouvert continue de relire son fragment après la perte de
-     * la session : la connexion suivante ne doit pas y ramener.
-     */
     public function testLoggingInAfterAnOpenPreviewLostItsSessionOpensTheDevices(): void
     {
         $url = $this->devicePreview().'?fragment=1';
@@ -357,9 +343,6 @@ final class DisplayPreviewTest extends WebTestCase
         return \sprintf('/devices/%d/preview/live', $this->device->getId());
     }
 
-    /**
-     * @param string|null $routeShortName numéro d'une ligne desservant le quai : le flux simulé (RealtimeFeedMock) y annonce deux passages
-     */
     private function configure(?string $label, string $quayName, int $position = 0, bool $active = true, bool $deprecated = false, ?string $routeShortName = null): DisplayConfiguration
     {
         $entityManager = $this->entityManager();

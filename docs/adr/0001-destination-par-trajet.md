@@ -17,3 +17,4 @@ Si le `trip_id` temps réel est inconnu du statique (trajet ajouté, décalage d
 
 - Le flux statique et le flux temps réel doivent partager les mêmes `trip_id`, en plus des `route_id` et `stop_id` : c'était déjà exigé (même source de données).
 - Un import GTFS doit être relancé à chaque nouvelle version des horaires, sinon les nouveaux trajets s'affichent avec le nom de la ligne.
+- La ligne d'un passage est le `route_id` du flux, pris tel quel, même s'il désigne parfois une ligne sœur (une variante de service) plutôt que la ligne exacte : seul le croisement avec les horaires théoriques le corrigerait.

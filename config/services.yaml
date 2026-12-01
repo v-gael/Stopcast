@@ -1,35 +1,19 @@
 # yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
 
-# This file is the entry point to configure your own services.
-# Files in the packages/ subdirectory configure your dependencies.
-# See also https://symfony.com/doc/current/service_container/import.html
 
-# Put parameters here that don't need to change on each machine where the app is deployed
-# https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
-    # Préfixe des cookies de l'écran d'affichage (voir DisplayCookies) :
-    # « __Host- » en prod, qui impose Secure, Path=/ et aucun Domain.
     app.display_cookie_prefix: ''
-    # Journal des suppressions de compte (voir DeletionJournal) : hors base,
-    # pour qu'une restauration ne l'écrase pas. En prod, ce dossier est le
-    # volume account_deletions de compose.prod.yaml.
     app.account_deletions_log: '%kernel.project_dir%/var/account-deletions/deletions.jsonl'
 
 services:
-    # default configuration for services in *this* file
     _defaults:
-        autowire: true      # Automatically injects dependencies in your services.
-        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+        autowire: true
+        autoconfigure: true
 
-    # makes classes in src/ available to be used as services
-    # this creates a service per class whose id is the fully-qualified class name
     App\:
         resource: '../src/'
 
-    # add more service definitions when explicit configuration is needed
-    # please note that last definitions always *replace* previous ones
 
-    # Client HTTP d'asset_mapper : github.client (framework.yaml).
     asset_mapper.http_client: '@github.client'
 
 when@test:
@@ -37,8 +21,6 @@ when@test:
         app.account_deletions_log: '%kernel.project_dir%/var/test/account-deletions.jsonl'
 
     services:
-        # tests/ n'est pas chargé comme services : mock_response_factory de
-        # turnstile.client (framework.yaml) attend un id de service.
         App\Tests\Support\TurnstileSiteverifyMock: ~
         App\Tests\Support\GithubApiMock: ~
         App\Tests\Support\RealtimeFeedMock:

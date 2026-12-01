@@ -47,7 +47,6 @@ final class DataPurgerTest extends KernelTestCase
 
     protected function setUp(): void
     {
-        // Sans argument, l'horloge simulée serait en UTC et non dans le fuseau de PHP.
         self::mockTime(new \DateTimeImmutable());
         $this->clearDeletionJournal();
     }
@@ -197,7 +196,6 @@ final class DataPurgerTest extends KernelTestCase
         self::assertEmailTextBodyContains($email, 'http://localhost/');
         self::assertEmailHtmlBodyContains($email, 'href="http://localhost/"');
 
-        // La base garde des secondes entières.
         self::assertEqualsWithDelta(now(), $this->storedUser(self::EMAIL)->getInactivityWarnedAt(), 1);
         self::assertNull($this->storedUser('recente@example.com')->getInactivityWarnedAt());
         self::assertTrue($this->userExists(self::EMAIL));
@@ -344,10 +342,6 @@ final class DataPurgerTest extends KernelTestCase
         self::assertTrue($logs->hasWarningThatContains('Purge: failed message {id} has no failure date, it is kept.'));
     }
 
-    /**
-     * Sans date d'échec, le message n'a pas de `RedeliveryStamp`, comme un
-     * message que Messenger n'a pas pu relire.
-     */
     private function sendToFailedQueue(string $recipient, ?\DateTimeImmutable $failedAt): void
     {
         $email = new Email()->from('no-reply@stopcast.local')->to($recipient)->subject('Invitation')->text('Lien');
@@ -389,10 +383,6 @@ final class DataPurgerTest extends KernelTestCase
         return $user;
     }
 
-    /**
-     * Compte activé, connecté pour la dernière fois et averti aux dates
-     * données par rapport à maintenant (null : jamais).
-     */
     private function createActiveUser(
         string $email,
         ?string $lastLoginAgo = null,
@@ -416,9 +406,6 @@ final class DataPurgerTest extends KernelTestCase
         return $user;
     }
 
-    /**
-     * La date de création suit l'horloge système, pas celle des tests : elle s'écrit en base.
-     */
     private function createPendingUser(string $email, string $createdAgo): void
     {
         UserFactory::new()->pending()->create(['email' => $email]);

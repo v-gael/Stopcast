@@ -20,11 +20,6 @@ class DeviceRepository extends ServiceEntityRepository
         parent::__construct($registry, Device::class);
     }
 
-    /**
-     * Le dispositif dont l'écran appairé détient ce secret, actif ou non, avec
-     * ses configurations et leurs quais : l'écran les lit à chaque
-     * rafraîchissement, en une seule requête quel que soit le nombre de quais.
-     */
     public function findOneByScreenSecretHash(string $screenSecretHash): ?Device
     {
         /** @var Device|null $device */
@@ -46,11 +41,6 @@ class DeviceRepository extends ServiceEntityRepository
     }
 
     /**
-     * Une page des dispositifs d'un compte, du plus récent au plus ancien, avec
-     * leurs configurations et leurs quais chargés. « $search » filtre sur le
-     * libellé, sans tenir compte de la casse ; le Paginator compte aussi le
-     * total filtré.
-     *
      * @return Paginator<Device>
      */
     public function findPageByOwner(User $owner, string $search, int $page, int $perPage): Paginator
@@ -79,9 +69,6 @@ class DeviceRepository extends ServiceEntityRepository
     }
 
     /**
-     * Dispositifs d'un compte, du plus ancien au plus récent, avec leurs
-     * configurations et leurs quais chargés en une seule requête.
-     *
      * @return list<Device>
      */
     public function findByOwnerWithConfigurationsAndQuays(User $owner): array

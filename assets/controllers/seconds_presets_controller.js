@@ -1,11 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
 
-/*
- * Durée parmi des valeurs préréglées (SecondsPresetsType). Un bouton préréglé
- * écrit sa valeur dans le champ nombre, qui reste la seule donnée envoyée ;
- * « Autre » montre ce champ. Une valeur hors des préréglages, déjà enregistrée
- * ou refusée par la validation, le montre aussi.
- */
 export default class extends Controller {
     static targets = ['group', 'preset', 'other', 'input'];
 
@@ -18,7 +12,6 @@ export default class extends Controller {
     choose(event) {
         this.custom = false;
         this.inputTarget.value = event.currentTarget.dataset.value;
-        // Les autres contrôleurs qui écoutent le champ (écran de test) voient le changement.
         this.inputTarget.dispatchEvent(new Event('input', { bubbles: true }));
     }
 

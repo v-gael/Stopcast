@@ -12,11 +12,6 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-/**
- * Anonyme, importmap:audit partage la limite de l'API GitHub de l'adresse IP
- * du runner : il s'authentifie avec GITHUB_ADVISORIES_TOKEN, envoyé à la
- * seule API GitHub.
- */
 final class ImportMapAuditAuthenticationTest extends KernelTestCase
 {
     use ContainerServiceTrait;

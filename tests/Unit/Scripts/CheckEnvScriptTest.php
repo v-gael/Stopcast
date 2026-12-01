@@ -8,10 +8,6 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 
-/**
- * bin/check-env, lancé par bin/prod-verify avant le déploiement local : un
- * fichier d'environnement comparé à son modèle, par les noms seulement.
- */
 final class CheckEnvScriptTest extends TestCase
 {
     private const string EXAMPLE = <<<'ENV'

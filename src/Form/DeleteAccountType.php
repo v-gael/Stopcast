@@ -10,8 +10,6 @@ use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\FormBuilderInterface;
 
 /**
- * Suppression du compte connecté : son mot de passe actuel la confirme.
- *
  * @extends AbstractType<array{currentPassword: string}>
  */
 final class DeleteAccountType extends AbstractType

@@ -162,10 +162,6 @@ final class ReplayDeletionsCommandTest extends KernelTestCase
         self::assertStringNotContainsString('lea@example.com', $tester->getDisplay());
     }
 
-    /**
-     * La ligne qu'aurait écrite la suppression du compte, sans le supprimer :
-     * la base est celle d'une sauvegarde antérieure.
-     */
     private function appendEntryFor(User $user, ?\DateTimeImmutable $createdAt = null): void
     {
         $this->appendToDeletionJournal($this->deletionJournalLine(

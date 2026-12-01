@@ -28,7 +28,6 @@ final class DevelopmentQuaySelectorTest extends KernelTestCase
         $r2 = new Route('R2', '2', '0055FF', 'FFFFFF');
         $r3 = new Route('R3', '3', '00AA00', 'FFFFFF');
 
-        // Lignes par quai, pour le repli : S5 (3), S4 (2), S6 (2), les autres (1 ou 0).
         $servedBy = ['S1' => [$r1], 'S2' => [$r1], 'S3' => [$r1], 'S4' => [$r1, $r2], 'S5' => [$r1, $r2, $r3], 'S6' => [$r2, $r3], 'S7' => []];
 
         foreach ($servedBy as $stopId => $routes) {
@@ -49,7 +48,6 @@ final class DevelopmentQuaySelectorTest extends KernelTestCase
             $entityManager->persist($route);
         }
 
-        // T9 se termine à S3 : son passage n'y est pas affiché, donc pas compté.
         $entityManager->persist(new Trip('T9', $r1, 'QUAI S3', 'S3'));
         $entityManager->flush();
     }
@@ -86,7 +84,6 @@ final class DevelopmentQuaySelectorTest extends KernelTestCase
             'T3' => ['S4'],
         ])->select(3);
 
-        // S3 : 3 passages dans le flux, mais celui de T9 (terminus) n'est pas affiché.
         self::assertSame(['S1', 'S2', 'S3'], $this->stopIdsOf($selection));
     }
 
@@ -108,7 +105,6 @@ final class DevelopmentQuaySelectorTest extends KernelTestCase
             'T2' => ['S1'],
         ])->select(3);
 
-        // S5, déjà retenu grâce au flux, n'est pas repris : S4 et S6 (2 lignes), départagés par stop_id.
         self::assertSame(['S1', 'S5', 'S4'], $this->stopIdsOf($selection));
         self::assertNotNull($selection->fallbackReason);
     }
@@ -123,7 +119,6 @@ final class DevelopmentQuaySelectorTest extends KernelTestCase
 
     public function testPassagesAreCountedBeyondWhatTheIndexKeepsPerQuay(): void
     {
-        // Un et deux passages de plus que ce que l'index garde par quai.
         $kept = PassageIndexRefresher::INDEX_DEPTH_PER_SCREEN * DisplayPage::PASSAGES_PER_SCREEN;
         $trips = [];
         foreach (range(1, $kept + 2) as $i) {

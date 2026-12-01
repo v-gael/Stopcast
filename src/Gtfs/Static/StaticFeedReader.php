@@ -4,21 +4,12 @@ declare(strict_types=1);
 
 namespace App\Gtfs\Static;
 
-/**
- * Lit une archive GTFS statique et la traduit en StaticFeed, sans toucher à
- * la base : tout le format GTFS (colonnes optionnelles, valeurs par défaut,
- * lignes malformées) est connu ici et nulle part ailleurs.
- *
- * Les fichiers sont lus en flux directement dans l'archive, sans extraction,
- * et chacun une seule fois : stop_times.txt peut atteindre plusieurs
- * centaines de milliers de lignes.
- */
 final class StaticFeedReader
 {
     private const array REQUIRED_FILES = ['routes.txt', 'stops.txt', 'trips.txt', 'stop_times.txt'];
 
     /**
-     * @throws InvalidGtfsFeedException archive illisible, fichier obligatoire absent ou vide
+     * @throws InvalidGtfsFeedException
      */
     public function read(string $archivePath): StaticFeed
     {
@@ -82,7 +73,6 @@ final class StaticFeedReader
                 gtfsRouteId: $row['route_id'],
                 shortName: $row['route_short_name'],
                 longName: $this->nonEmpty($row['route_long_name'] ?? ''),
-                // Valeurs par défaut de la spec GTFS quand la couleur est absente ou vide.
                 color: $this->nonEmpty($row['route_color'] ?? '') ?? 'FFFFFF',
                 textColor: $this->nonEmpty($row['route_text_color'] ?? '') ?? '000000',
             );
@@ -92,10 +82,6 @@ final class StaticFeedReader
     }
 
     /**
-     * Ne retient que les quais (location_type=0). Les arrêts physiques
-     * (location_type=1) ne sont pas persistés en tant que tels, ils ne
-     * servent qu'à renseigner parentStopId.
-     *
      * @return list<ParsedQuay>
      */
     private function readQuays(\ZipArchive $zip): array
@@ -103,7 +89,6 @@ final class StaticFeedReader
         $quays = [];
 
         foreach ($this->readCsv($zip, 'stops.txt') as $row) {
-            // Un location_type vide vaut 0 (quai) selon la spec GTFS.
             if (!\in_array($row['location_type'] ?? '', ['', '0'], true)) {
                 continue;
             }
@@ -121,7 +106,7 @@ final class StaticFeedReader
     }
 
     /**
-     * @return array<string, array{routeId: string, headsign: string|null}> indexé par trip_id
+     * @return array<string, array{routeId: string, headsign: string|null}>
      */
     private function readTrips(\ZipArchive $zip): array
     {
@@ -138,29 +123,18 @@ final class StaticFeedReader
     }
 
     /**
-     * Un seul passage sur stop_times.txt pour en tirer :
-     * - le terminus de chaque trajet (arrêt du plus grand stop_sequence, et
-     *   cette séquence), où ses passages ne sont pas affichés ;
-     * - les lignes qui desservent chaque quai et leurs destinations
-     *   distinctes. Un trajet sans destination lie sa ligne au quai sans
-     *   ajouter de destination.
-     *
      * @param array<string, array{routeId: string, headsign: string|null}> $trips
      *
-     * @return array{array<string, array{stopSequence: int, stopId: string}>, list<ParsedQuayRouteLink>} terminus indexés par trip_id, liens quai ↔ ligne
+     * @return array{array<string, array{stopSequence: int, stopId: string}>, list<ParsedQuayRouteLink>}
      */
     private function readStopTimes(\ZipArchive $zip, array $trips): array
     {
-        // trip_id => stop_sequence et stop_id du plus grand stop_sequence vu.
-        // stop_times.txt n'est pas forcément trié : comparaison numérique.
         $lastStopByTripId = [];
-        // "stopId|routeId" => Set des destinations distinctes
         $destinationsByStopAndRoute = [];
 
         foreach ($this->readCsv($zip, 'stop_times.txt') as $row) {
             $trip = $trips[$row['trip_id']] ?? null;
 
-            // Horaire d'un trajet absent de trips.txt : ni terminus ni lien à en tirer.
             if (null === $trip) {
                 continue;
             }
@@ -194,9 +168,6 @@ final class StaticFeedReader
     }
 
     /**
-     * Lit un fichier CSV de l'archive ligne par ligne (en flux, sans le
-     * charger en mémoire), en associant chaque ligne aux en-têtes.
-     *
      * @return \Generator<array<string, string>>
      */
     private function readCsv(\ZipArchive $zip, string $filename): \Generator
@@ -208,8 +179,6 @@ final class StaticFeedReader
         }
 
         try {
-            // Un flux d'archive ne peut pas revenir en arrière : l'éventuel BOM
-            // UTF-8 est retiré en reconstituant la ligne d'en-têtes.
             $start = (string) fread($handle, 3);
             $headerLine = ("\xEF\xBB\xBF" === $start ? '' : $start).fgets($handle);
 
@@ -229,8 +198,6 @@ final class StaticFeedReader
 
                 $row = array_map(static fn (?string $value): string => $value ?? '', $row);
 
-                // Aligne la ligne sur les en-têtes (virgule finale, ligne tronquée) :
-                // champs manquants complétés à vide, champs en trop ignorés.
                 $row = \array_slice(array_pad($row, \count($headers), ''), 0, \count($headers));
 
                 yield array_combine($headers, $row);

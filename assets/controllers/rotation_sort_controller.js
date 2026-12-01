@@ -1,21 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
 
-/*
- * Glisser-déposer des quais de la rotation (templates/display_configuration/_rotation.html.twig) :
- * toute la ligne se saisit, les autres s'écartent pour montrer la place libre.
- * À la souris, la saisie part après quelques pixels (un clic reste un clic) ;
- * au doigt, après un appui long, pour que la page défile toujours. Un geste
- * interrompu par le navigateur (pointercancel) remet la ligne à sa place.
- *
- * Au dépôt, la ligne reste où elle est posée et le formulaire d'ordre part par
- * Turbo avec toute la rotation : la réponse met la page à jour par morphing.
- * Sans réponse (réseau coupé), la liste revient à l'ordre d'avant, avec un
- * message.
- *
- * Connecté, il marque la liste [data-rotation-sortable], remis après chaque
- * morphing qui l'efface : les flèches ne restent alors que pour le clavier
- * (app.css). Sans JavaScript, elles restent visibles.
- */
 const MOUSE_THRESHOLD = 6;
 const TOUCH_HOLD = 300;
 const TOUCH_TOLERANCE = 8;
@@ -36,7 +20,6 @@ export default class extends Controller {
         this.onTouchMove = (event) => this.drag && event.cancelable && event.preventDefault();
         this.onContextMenu = (event) => (this.drag || this.holdTimer) && event.preventDefault();
         this.listTarget.addEventListener('pointerdown', this.onPointerDown);
-        // Non passif : une fois la ligne saisie au doigt, la page ne défile plus.
         this.listTarget.addEventListener('touchmove', this.onTouchMove, { passive: false });
         this.listTarget.addEventListener('contextmenu', this.onContextMenu);
     }
@@ -49,7 +32,6 @@ export default class extends Controller {
         this.#cancel();
     }
 
-    // Pas de réponse du serveur : la liste revient à l'ordre d'avant le dépôt.
     submitEnd(event) {
         if (event.detail.success || event.detail.fetchResponse || !this.orderBeforeSave) {
             return;
@@ -103,7 +85,6 @@ export default class extends Controller {
             const distance = Math.hypot(event.clientX - start.x, event.clientY - start.y);
 
             if (touch) {
-                // Le doigt bouge avant la fin de l'appui : c'est un défilement.
                 if (distance > TOUCH_TOLERANCE) {
                     this.#cancel();
                 }
@@ -139,7 +120,6 @@ export default class extends Controller {
         this.#save(drag.orderBefore);
     }
 
-    // La ligne quitte le flux et suit le pointeur ; une place vide de sa hauteur la remplace.
     #lift() {
         const { item, start } = this.pending;
         const rect = item.getBoundingClientRect();
@@ -157,11 +137,6 @@ export default class extends Controller {
         this.drag = { item, slot, offset: start.y - rect.top, orderBefore: this.#order() };
     }
 
-    /*
-     * La place vide passe devant la première ligne dont le milieu est sous le
-     * pointeur ; les autres glissent (FLIP). Les positions viennent d'offsetTop,
-     * que les animations en cours (transform) ne faussent pas.
-     */
     #follow(pointerY) {
         const { item, slot, offset } = this.drag;
         item.style.top = `${pointerY - offset}px`;
@@ -188,7 +163,6 @@ export default class extends Controller {
         }
     }
 
-    // Geste abandonné : la ligne, restée à sa place dans la liste, y redescend.
     #cancel() {
         this.drag?.slot.remove();
         this.#end();

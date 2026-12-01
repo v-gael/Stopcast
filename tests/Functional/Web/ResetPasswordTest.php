@@ -108,7 +108,6 @@ final class ResetPasswordTest extends WebTestCase
         $this->client->followRedirect();
         self::assertSelectorTextContains('[role="status"]', 'Votre mot de passe a été modifié, vous pouvez vous connecter.');
         self::assertSelectorExists('input[name="_password"]');
-        // Un compte déjà actif ne date que ses connexions.
         self::assertNull($this->storedUser(self::EMAIL)->getLastLoginAt());
 
         $this->logIn(self::EMAIL, UserFactory::DEFAULT_PASSWORD);
@@ -166,9 +165,6 @@ final class ResetPasswordTest extends WebTestCase
         self::assertSelectorExists('input[name="reset_password[newPassword][first]"]');
     }
 
-    /**
-     * Retour sur la demande de lien, avec le motif du refus.
-     */
     private function assertLinkRefused(string $reason): void
     {
         self::assertResponseRedirects('/reset-password');
@@ -177,9 +173,6 @@ final class ResetPasswordTest extends WebTestCase
         self::assertSelectorExists('input[name="reset_password_request[email]"]');
     }
 
-    /**
-     * Page affichée après toute demande, que le compte existe ou non.
-     */
     private function assertConfirmationPage(): void
     {
         self::assertResponseRedirects('/reset-password/check-email');
@@ -188,9 +181,6 @@ final class ResetPasswordTest extends WebTestCase
         self::assertSelectorTextContains('main', 'valable 1 heure');
     }
 
-    /**
-     * Demande un lien pour le compte et le retrouve dans l'email envoyé.
-     */
     private function requestResetLink(): string
     {
         $this->requestPasswordReset(self::EMAIL);
@@ -208,7 +198,6 @@ final class ResetPasswordTest extends WebTestCase
     {
         $this->client->request('GET', $link);
 
-        // Le jeton quitte l'URL pour la session.
         self::assertResponseRedirects('/reset-password/reset');
         $this->client->followRedirect();
     }

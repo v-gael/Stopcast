@@ -6,11 +6,6 @@ namespace App\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
 
-/**
- * Deux configurations de PHPUnit : la suite sous DAMA, sans les tests
- * navigateur, et les tests navigateur sans DAMA. Elles ne diffèrent que par
- * là : un réglage ajouté à l'une est ajouté à l'autre.
- */
 final class PhpunitConfigurationTest extends TestCase
 {
     private const string DAMA_EXTENSION = \DAMA\DoctrineTestBundle\PHPUnit\PHPUnitExtension::class;

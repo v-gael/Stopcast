@@ -4,14 +4,6 @@ declare(strict_types=1);
 
 namespace App\Gtfs\Realtime;
 
-/**
- * Levée quand la réponse du flux temps réel n'est pas un FeedMessage valide
- * (page d'erreur renvoyée avec un statut 200, corps vide ou tronqué), qui ne
- * remplace jamais l'index des passages, quand le flux est périmé
- * (header.timestamp au-delà de GTFS_REALTIME_MAX_AGE) : le producteur sert un
- * flux figé, dont les passages ne bougent plus, ou quand l'index des passages
- * est absent. Un flux périmé, lisible, remplace l'index comme les autres.
- */
 class InvalidGtfsRealtimeFeedException extends \RuntimeException
 {
     public static function undecodable(string $url, \Throwable $previous): self

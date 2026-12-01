@@ -15,10 +15,6 @@ use Symfony\UX\Autocomplete\Form\AsEntityAutocompleteField;
 use Symfony\UX\Autocomplete\Form\BaseEntityAutocompleteType;
 
 /**
- * Choix d'un quai actif parmi tout le référentiel, reconnu par ses destinations
- * desservies. L'option « extra_options.kept_quay » (id) garde en plus un quai
- * déprécié déjà choisi, pour qu'une configuration qui le vise reste modifiable.
- *
  * @extends AbstractType<Quay>
  */
 #[AsEntityAutocompleteField(alias: 'quay')]

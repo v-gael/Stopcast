@@ -24,14 +24,6 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
-/**
- * Page d'affichage servie à l'écran d'un dispositif, authentifié par son
- * cookie (firewall « display ») ; sans cookie, l'écran d'appairage.
- *
- * « ?fragment=1 » ne rend que les écrans : la page les relit ainsi à chaque
- * rafraîchissement. Un fragment sans écran authentifié répond 401 : la page se
- * recharge alors sur l'écran d'appairage.
- */
 final class DisplayController extends AbstractController
 {
     use DisplayPageRendering;
@@ -65,12 +57,6 @@ final class DisplayController extends AbstractController
         );
     }
 
-    /**
-     * Interrogation de l'écran d'appairage, toutes les quelques secondes : le
-     * code à afficher (200), l'attente si trop de codes ont été demandés
-     * (429), ou 205 quand l'écran est appairé (son cookie est posé, la page se
-     * recharge sur l'affichage).
-     */
     #[Route('/display/pairing', name: 'app_display_pairing', defaults: [FramedPageToolbarListener::WITHOUT_TOOLBAR => true], methods: ['GET'])]
     public function pairing(Request $request, #[CurrentUser] ?UserInterface $user): Response
     {
@@ -86,11 +72,6 @@ final class DisplayController extends AbstractController
         return $this->pairingResponse($request, 'display/pairing.html.twig', $this->redirectToRoute('app_display', status: Response::HTTP_SEE_OTHER));
     }
 
-    /**
-     * Reprend ou ouvre la demande d'appairage de l'écran : rend le code avec
-     * ce template, ou pose le cookie de l'écran sur $whenPaired s'il vient
-     * d'être appairé.
-     */
     private function pairingResponse(Request $request, string $template, Response $whenPaired): Response
     {
         $state = $this->screenPairing->forScreen($this->displayCookies->pairingSecret($request), $request->getClientIp() ?? '');
@@ -108,7 +89,6 @@ final class DisplayController extends AbstractController
     private function renderPairing(string $template, Request $request, PendingPairing|PairingThrottled $state): Response
     {
         $pending = $state instanceof PendingPairing ? $state : null;
-        // Sur l'hôte de la requête de l'écran : le domaine public en prod.
         $pairingUrl = $pending instanceof PendingPairing
             ? $this->generateUrl('app_device_pair_scanned', ['code' => $pending->code], UrlGeneratorInterface::ABSOLUTE_URL)
             : null;

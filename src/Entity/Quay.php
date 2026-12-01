@@ -22,16 +22,9 @@ class Quay
     #[ORM\Column(type: Types::INTEGER)]
     private ?int $id = null;
 
-    /**
-     * Identifiant naturel du quai tel que fourni par le GTFS statique
-     * et référencé tel quel dans le flux GTFS-RT (ex: "0:GAR01").
-     */
     #[ORM\Column(type: Types::STRING, length: 64)]
     private string $gtfsStopId;
 
-    /**
-     * stop_name du GTFS (ex: "GARE CENTRALE").
-     */
     #[ORM\Column(type: Types::STRING, length: 255)]
     private string $name;
 
@@ -41,16 +34,10 @@ class Quay
     #[ORM\Column(type: Types::FLOAT)]
     private float $longitude;
 
-    /**
-     * parent_station du GTFS (ex: "1:GARE"). Sert à regrouper les
-     * quais d'un même arrêt physique côté sélection utilisateur.
-     */
     #[ORM\Column(type: Types::STRING, length: 64)]
     private string $parentStopId;
 
     /**
-     * Lignes desservant ce quai.
-     *
      * @var Collection<int, Route>
      */
     #[ORM\ManyToMany(targetEntity: Route::class, inversedBy: 'quays')]
@@ -58,16 +45,11 @@ class Quay
     private Collection $routes;
 
     /**
-     * Destinations distinctes (trip_headsign) desservies par ce quai.
-     *
      * @var string[]|null
      */
     #[ORM\Column(type: Types::JSON, nullable: true)]
     private ?array $destinationsServed = null;
 
-    /**
-     * Date à laquelle le quai a disparu d'un import GTFS ultérieur, null tant qu'il est actif.
-     */
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $deprecatedAt = null;
 

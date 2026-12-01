@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Gtfs\Static;
 
-/**
- * Bilan chiffré d'un import.
- */
 final class GtfsImportSummary implements \Stringable
 {
     public function __construct(

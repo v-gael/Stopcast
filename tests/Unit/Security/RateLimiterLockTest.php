@@ -8,13 +8,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Yaml\Yaml;
 
-/**
- * Chaque limite d'essais est verrouillée par lock.factory (lock.yaml, sur
- * Redis hors test). RedisRateLimiterBurstTest montre qu'avec ce verrou une
- * rafale parallèle ne dépasse pas la limite ; ce test vérifie qu'aucun limiter
- * de la configuration ne s'en passe. La suite ne le voit pas autrement : en
- * test, les compteurs sont en mémoire, dans un seul processus.
- */
 final class RateLimiterLockTest extends TestCase
 {
     private const string PACKAGES = __DIR__.'/../../../config/packages';

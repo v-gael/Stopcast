@@ -12,23 +12,8 @@ use App\Gtfs\Realtime\InvalidGtfsRealtimeFeedException;
 use App\Gtfs\Realtime\NextPassageFinder;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * Ce que la page d'affichage d'un dispositif montre : sur les passages réels
- * pour l'écran lui-même (/display) et l'aperçu réel de la page du dispositif,
- * qui passent par ici pour montrer la même chose ; sur les passages d'exemple
- * pour les autres aperçus, sans lire l'index temps réel.
- *
- * Chaque configuration donne un seul écran, titré de son nom affiché
- * (DisplayConfiguration::getDisplayName()) : ses prochains passages, au plus
- * PASSAGES_PER_SCREEN, ou l'écran « aucun passage ». Un quai déprécié sans
- * passage n'a pas d'écran : il sort de la rotation.
- */
 final readonly class DisplayPage
 {
-    /**
-     * Passages d'un écran, et donc passages lus par quai (NextPassageFinder) :
-     * autant que de lignes de la grille de l'écran (display.css).
-     */
     public const int PASSAGES_PER_SCREEN = 5;
 
     public function __construct(
@@ -38,14 +23,6 @@ final readonly class DisplayPage
     ) {
     }
 
-    /**
-     * Les configurations actives, sur les passages réels, lus dans l'index en
-     * une fois pour tous les quais du dispositif. Un quai déprécié n'y reste
-     * que s'il a encore des passages. Un dispositif désactivé ne lit pas
-     * l'index des passages. Un index absent ou périmé n'est pas journalisé
-     * ici : la panne du flux l'est une fois, par realtime-worker
-     * (PassageIndexRefresher), et non par chaque écran.
-     */
     public function forDevice(Device $device): DisplayPageState
     {
         if (!$device->isActive()) {
@@ -55,7 +32,6 @@ final readonly class DisplayPage
         $configurations = $device->getActiveDisplayConfigurations();
 
         try {
-            // Sans les passages tenus pour partis (NextPassage::isStillExpectedAt()).
             $passagesByStopId = $this->nextPassageFinder->forQuays(
                 array_map(static fn (DisplayConfiguration $configuration): Quay => $configuration->getQuay(), $configurations),
             );
@@ -66,22 +42,11 @@ final readonly class DisplayPage
         return $this->state($configurations, static fn (DisplayConfiguration $configuration): array => $passagesByStopId[$configuration->getQuay()->getGtfsStopId()]);
     }
 
-    /**
-     * Toute la rotation du dispositif sur les passages d'exemple, qu'il soit
-     * actif ou non : ses configurations affichées, sans les quais dépréciés.
-     * Sur l'écran réel, un quai déprécié n'a en général plus de passage et
-     * sort donc de la rotation, là où l'aperçu lui montrerait des passages
-     * d'exemple.
-     */
     public function sampleForDevice(Device $device): DisplayPageState
     {
         return $this->sampleState($device->getDisplayedConfigurations());
     }
 
-    /**
-     * Une seule configuration sur les passages d'exemple, même masquée ou sur
-     * un quai déprécié.
-     */
     public function sampleForConfiguration(DisplayConfiguration $configuration): DisplayPageState
     {
         return $this->sampleState([$configuration]);
@@ -98,7 +63,7 @@ final readonly class DisplayPage
     }
 
     /**
-     * @param list<DisplayConfiguration>                    $configurations dans l'ordre de rotation
+     * @param list<DisplayConfiguration>                    $configurations
      * @param \Closure(DisplayConfiguration): NextPassage[] $passagesOf
      */
     private function state(array $configurations, \Closure $passagesOf): DisplayPageState
@@ -109,7 +74,6 @@ final readonly class DisplayPage
         foreach ($configurations as $configuration) {
             $passages = array_map(
                 static fn (NextPassage $passage): ScreenPassage => self::screenPassage($passage, $now),
-                // Pas plus de passages que de lignes dans la grille de l'écran, d'où qu'ils viennent.
                 \array_slice(array_values($passagesOf($configuration)), 0, self::PASSAGES_PER_SCREEN),
             );
 
@@ -129,7 +93,6 @@ final readonly class DisplayPage
             routeTextColor: self::color($passage->routeTextColor),
             headsign: $passage->headsign ?? '',
             expectedAt: $passage->expectedAt,
-            // Minutes entières restantes, arrondies à l'inférieur ; 0 pour un passage en retard encore attendu.
             minutes: max(0, intdiv($passage->expectedAt->getTimestamp() - $now->getTimestamp(), 60)),
         );
     }

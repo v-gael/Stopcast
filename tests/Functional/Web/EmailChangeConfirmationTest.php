@@ -15,10 +15,6 @@ use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Zenstruck\Foundry\Attribute\ResetDatabase;
 
-/**
- * Confirmation d'un changement d'email depuis le lien reçu à la nouvelle
- * adresse, et ses effets sur la connexion.
- */
 #[ResetDatabase]
 final class EmailChangeConfirmationTest extends WebTestCase
 {
@@ -218,9 +214,6 @@ final class EmailChangeConfirmationTest extends WebTestCase
         self::assertResponseRedirects('/reset-password');
     }
 
-    /**
-     * @return string le lien reçu à la nouvelle adresse (chemin et signature)
-     */
     private function requestChange(): string
     {
         $this->client->loginUser($this->user);
@@ -230,9 +223,6 @@ final class EmailChangeConfirmationTest extends WebTestCase
         return $this->tokenFromEmail('#(/email-change/\S+)#');
     }
 
-    /**
-     * Comme un lien ouvert sur un autre appareil.
-     */
     private function requestChangeAndForgetSession(): string
     {
         $link = $this->requestChange();

@@ -14,11 +14,7 @@ use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * Compte d'une personne qui gère ses dispositifs depuis l'espace web.
- */
 #[ORM\Entity(repositoryClass: UserRepository::class)]
-// "user" est un mot réservé de PostgreSQL.
 #[ORM\Table(name: 'app_user')]
 #[ORM\UniqueConstraint(name: 'uniq_app_user_email', columns: ['email'])]
 #[ORM\HasLifecycleCallbacks]
@@ -30,10 +26,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: Types::INTEGER)]
     private ?int $id = null;
 
-    /**
-     * Identifiant de connexion, normalisé (EmailNormalizer) : les recherches
-     * normalisent l'adresse saisie de la même façon.
-     */
     #[ORM\Column(type: Types::STRING, length: 180)]
     #[Assert\NotBlank]
     #[Assert\Email]
@@ -41,33 +33,20 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private string $email;
 
     /**
-     * Rôles en plus de ROLE_USER, que tout compte a d'office.
-     *
      * @var list<string>
      */
     #[ORM\Column(type: Types::JSON)]
     private array $roles;
 
-    /**
-     * Mot de passe haché ; null tant que l'invité ne l'a pas choisi.
-     */
     #[ORM\Column(type: Types::STRING, nullable: true)]
     private ?string $password = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
 
-    /**
-     * Dernière connexion, ou activation du compte ; null pour un compte en
-     * attente, ou créé avec son mot de passe et jamais connecté depuis.
-     */
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $lastLoginAt = null;
 
-    /**
-     * Envoi de l'avertissement avant suppression pour inactivité ; une
-     * connexion le remet à null.
-     */
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $inactivityWarnedAt = null;
 
@@ -93,18 +72,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->email;
     }
 
-    /**
-     * Les autres sessions ouvertes du compte sont déconnectées à leur requête
-     * suivante : Security compare leur identifiant à celui relu en base.
-     */
     public function changeEmail(string $email): void
     {
         $this->email = EmailNormalizer::normalize($email);
     }
 
-    /**
-     * Même compte, enregistré : l'email peut changer, l'id reste.
-     */
     public function isSameAccountAs(self $other): bool
     {
         return null !== $this->id && $this->id === $other->id;
@@ -137,10 +109,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->isAdmin() ? Role::Admin : Role::User;
     }
 
-    /**
-     * Les sessions ouvertes du compte sont déconnectées à leur requête
-     * suivante : Security compare leurs rôles à ceux relus en base.
-     */
     public function changeRole(Role $role): void
     {
         $this->roles = Role::User === $role ? [] : [$role->value];
@@ -151,10 +119,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->password;
     }
 
-    /**
-     * Compte en attente : créé par une invitation, sans mot de passe, il ne
-     * peut pas se connecter.
-     */
     public function isPending(): bool
     {
         return null === $this->password;
@@ -177,9 +141,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->lastLoginAt;
     }
 
-    /**
-     * Une connexion garde le compte : elle annule l'avertissement d'inactivité.
-     */
     public function recordLogin(\DateTimeImmutable $at): void
     {
         $this->lastLoginAt = $at;
@@ -197,10 +158,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     /**
-     * La session garde une empreinte du hash plutôt que le hash lui-même :
-     * Security la compare pour déconnecter les autres sessions après un
-     * changement de mot de passe.
-     *
      * @return array<string, mixed>
      */
     public function __serialize(): array

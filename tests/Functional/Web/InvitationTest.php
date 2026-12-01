@@ -122,14 +122,12 @@ final class InvitationTest extends WebTestCase
 
         $this->followInvitationLink($link);
         self::assertSelectorTextContains('main', 'Choisissez votre mot de passe');
-        // Le jeton du lien protège déjà la page : pas de captcha.
         self::assertSelectorNotExists('[data-controller="turnstile"]');
         $this->choosePassword(self::PASSWORD);
 
         self::assertResponseRedirects('/', 303);
         $this->client->followRedirect();
         self::assertSelectorTextContains('[role="status"]', 'Votre compte est activé, vous pouvez vous connecter.');
-        // Page publique : le message reste dans le flux, au-dessus du formulaire.
         self::assertSelectorNotExists('[data-flash-stack], [data-controller="flash"]');
 
         $this->logIn(self::EMAIL, self::PASSWORD);
@@ -269,7 +267,6 @@ final class InvitationTest extends WebTestCase
 
         $this->client->request('POST', \sprintf('/admin/users/%d/resend-invitation', $user->getId()), ['_token' => 'invalide']);
 
-        // Jeton CSRF invalide : Security renvoie vers la connexion.
         self::assertResponseRedirects('http://localhost/');
         self::assertQueuedEmailCount(0);
     }
@@ -300,9 +297,6 @@ final class InvitationTest extends WebTestCase
         self::assertResponseStatusCodeSame(403);
     }
 
-    /**
-     * Invite le compte puis se déconnecte : la suite se joue côté invité.
-     */
     private function inviteAndGetLink(): string
     {
         $this->invite(self::EMAIL, Role::User);
@@ -315,7 +309,6 @@ final class InvitationTest extends WebTestCase
     {
         $this->client->request('GET', $link);
 
-        // Le jeton quitte l'URL pour la session.
         self::assertResponseRedirects('/invitation');
         $this->client->followRedirect();
     }
@@ -328,9 +321,6 @@ final class InvitationTest extends WebTestCase
         ]));
     }
 
-    /**
-     * Retour sur « Mot de passe oublié », qui permet de demander un nouveau lien.
-     */
     private function assertInvitationRefused(): void
     {
         self::assertResponseRedirects('/reset-password');
@@ -357,9 +347,6 @@ final class InvitationTest extends WebTestCase
         ]));
     }
 
-    /**
-     * Badge de statut de la ligne du compte dans la liste.
-     */
     private function statusOf(string $email): string
     {
         return trim($this->accountRow($this->client->request('GET', '/admin/users'), $email)->filter('td')->eq(2)->text());

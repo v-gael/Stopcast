@@ -15,15 +15,12 @@ use Google\Transit\Realtime\TripUpdate\StopTimeUpdate;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
-/**
- * Sélecteur branché sur un flux temps réel simulé, sans appel réseau.
- */
 trait DevelopmentQuaySelectorFactoryTrait
 {
     use RealtimeFeedTrait;
 
     /**
-     * @param array<string, list<string>> $stopIdsByTripId trajets du flux (route R1), avec les quais desservis dans 5 minutes
+     * @param array<string, list<string>> $stopIdsByTripId
      */
     private function selectorWithFeed(array $stopIdsByTripId): DevelopmentQuaySelector
     {

@@ -21,46 +21,25 @@ class Route
     #[ORM\Column(type: Types::INTEGER)]
     private ?int $id = null;
 
-    /**
-     * route_id du GTFS, référencé tel quel dans le flux GTFS-RT.
-     */
     #[ORM\Column(type: Types::STRING, length: 64)]
     private string $gtfsRouteId;
 
-    /**
-     * route_short_name : le numéro/code affiché aux usagers.
-     */
     #[ORM\Column(type: Types::STRING, length: 32)]
     private string $shortName;
 
-    /**
-     * route_long_name : les deux terminaux de la ligne (ex: "CENTRE VILLE-GARE NORD").
-     */
     #[ORM\Column(type: Types::STRING, length: 255, nullable: true)]
     private ?string $longName = null;
 
-    /**
-     * route_color : couleur de fond hexadécimale sans '#' (ex: "F29400") telle que définie par l'exploitant
-     * Reflète la couleur réelle affichée sur les bus/panneaux du réseau.
-     */
     #[ORM\Column(type: Types::STRING, length: 6)]
     private string $color;
 
-    /**
-     * route_text_color : couleur du texte hexadécimale sans '#' (ex: "000000").
-     */
     #[ORM\Column(type: Types::STRING, length: 6)]
     private string $textColor;
 
-    /**
-     * Date à laquelle la ligne a disparu d'un import GTFS ultérieur, null tant qu'elle est active.
-     */
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $deprecatedAt = null;
 
     /**
-     * Quais desservis par cette ligne (relation inverse, portée par Quay).
-     *
      * @var Collection<int, Quay>
      */
     #[ORM\ManyToMany(targetEntity: Quay::class, mappedBy: 'routes')]

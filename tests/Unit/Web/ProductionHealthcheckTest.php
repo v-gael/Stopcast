@@ -21,7 +21,6 @@ final class ProductionHealthcheckTest extends TestCase
         $patterns = array_filter(explode(',', $trustedHosts));
 
         self::assertNotEmpty($patterns, '.env.prod.local.example doit renseigner TRUSTED_HOSTS.');
-        // Même correspondance que Request::setTrustedHosts().
         $accepted = array_filter($patterns, static fn (string $pattern): bool => 1 === preg_match(\sprintf('{%s}i', $pattern), $host));
         self::assertNotEmpty(
             $accepted,
@@ -31,7 +30,6 @@ final class ProductionHealthcheckTest extends TestCase
 
     private function healthcheckHost(): string
     {
-        // PARSE_CUSTOM_TAGS : compose.prod.yaml utilise le tag Compose !reset.
         $compose = Yaml::parseFile(self::ROOT.'/compose.prod.yaml', Yaml::PARSE_CUSTOM_TAGS);
         $test = $this->at($compose, 'services', 'app', 'healthcheck', 'test');
         self::assertIsArray($test);

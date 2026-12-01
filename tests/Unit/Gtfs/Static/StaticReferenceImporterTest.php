@@ -13,9 +13,6 @@ use Symfony\Component\HttpClient\Exception\ServerException;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
-/**
- * Échecs survenus avant la transaction : l'entity manager n'est jamais sollicité.
- */
 final class StaticReferenceImporterTest extends TestCase
 {
     use StaticFeedTrait;

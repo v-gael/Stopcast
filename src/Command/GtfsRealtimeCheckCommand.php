@@ -14,13 +14,6 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\HttpExceptionInterface;
 
-/**
- * Diagnostic du flux temps réel, en une ligne : il est téléchargé sans passer
- * par l'index des passages, décodé et daté comme pour l'affichage. Les passages
- * à venir sont comptés selon les règles de l'affichage, mais dans le flux
- * seul, sans croisement avec la base (lignes inconnues, terminus). Code 0
- * si le flux est frais, 1 sinon. Ni log ni ping : c'est un outil de diagnostic.
- */
 #[AsCommand(
     name: 'app:gtfs:realtime:check',
     description: 'Vérifie le flux temps réel : âge, entités, passages à venir',

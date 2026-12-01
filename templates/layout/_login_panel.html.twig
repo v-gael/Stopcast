@@ -1,10 +1,3 @@
-{#
- # En haut à droite de la vitrine : « Ouvrir mon espace » pour un compte connecté, sinon « Se connecter »,
- # qui ouvre le panneau de connexion, un popover natif (Échap, clic dehors, sans JavaScript).
- # Le contrôleur login-panel le rouvre après un échec ou un renvoi vers la connexion (« login_panel_open »,
- # posé par HomeController), et ne crée le widget Turnstile qu'à la première ouverture.
- # bin/smoke-test vérifie après chaque déploiement que l'accueil contient name="_password".
- #}
 {% if is_granted('ROLE_USER') %}
     <twig:Button href="{{ path('app_device_index') }}">Ouvrir mon espace<span aria-hidden="true"> →</span></twig:Button>
 {% else %}
@@ -15,7 +8,6 @@
              data-controller="login-panel" data-login-panel-open-value="{{ login_panel_open|default(false) ? 'true' : 'false' }}"
              data-action="toggle->login-panel#toggled"
              class="login-panel w-[min(22rem,calc(100vw-1.5rem))] rounded-xl border border-slate-200 bg-white p-5 text-left text-slate-900 shadow-xl">
-            {# Pas un titre : l'en-tête précède le h1 de la page. Le panneau est nommé par ce texte. #}
             <p id="connexion-title" class="font-semibold">Espace de gestion</p>
             <p class="mb-4 text-sm text-slate-600">Réservé aux comptes invités : gestion des dispositifs et de leurs quais.</p>
 

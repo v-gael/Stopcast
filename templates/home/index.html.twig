@@ -2,14 +2,8 @@
 
 {% block title %}Stopcast · Le panneau de votre arrêt de bus, chez vous{% endblock %}
 
-{# Seule page indexée : pas de noindex. #}
 {% block robots %}{% endblock %}
 
-{#
- # Vitrine : ce que le service apporte à un habitant de Troyes. Ses écrans sont
- # la vraie page d'affichage sur le jeu de démo (ShowcaseController), chacun
- # dans un cadre à son format. Le README garde la présentation technique.
- #}
 {% block content %}
     {{ include('home/_hero.html.twig') }}
     {{ include('home/_features.html.twig') }}

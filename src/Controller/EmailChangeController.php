@@ -14,12 +14,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-/**
- * Confirmation d'un changement d'email, depuis le lien reçu à la nouvelle
- * adresse. Page publique : le lien peut s'ouvrir sur un autre appareil. Seul
- * le POST applique le changement, les scanners de liens des messageries
- * s'arrêtant au GET.
- */
 #[Route('/email-change')]
 final class EmailChangeController extends AbstractController
 {
@@ -35,7 +29,6 @@ final class EmailChangeController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            // Avant le changement : la session se charge en comparant l'email.
             $currentUser = $this->getUser();
             $isOwnSession = $currentUser instanceof User && $change->user->isSameAccountAs($currentUser);
 

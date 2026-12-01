@@ -24,30 +24,18 @@ class DisplayConfiguration
     #[ORM\JoinColumn(name: 'device_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
     private Device $device;
 
-    /**
-     * Le quai dont ce dispositif doit afficher les prochains passages.
-     */
     #[ORM\ManyToOne(targetEntity: Quay::class)]
     #[ORM\JoinColumn(name: 'quay_id', referencedColumnName: 'id', nullable: false)]
     private Quay $quay;
 
-    /**
-     * Nom libre donné par l'utilisateur à cette configuration.
-     */
     #[ORM\Column(type: Types::STRING, length: 255, nullable: true)]
     #[Assert\Length(max: 255)]
     private ?string $label = null;
 
-    /**
-     * Ordre d'affichage en cas de rotation entre plusieurs.
-     */
     #[ORM\Column(type: Types::INTEGER, options: ['default' => 0])]
     #[Assert\PositiveOrZero]
     private int $position = 0;
 
-    /**
-     * Permet de désactiver temporairement une config sans la supprimer.
-     */
     #[ORM\Column(type: Types::BOOLEAN, options: ['default' => true])]
     private bool $active = true;
 
@@ -118,11 +106,6 @@ class DisplayConfiguration
         return $this;
     }
 
-    /**
-     * Nom montré partout, à l'écran comme dans l'espace web : le libellé, ou à
-     * défaut le nom du quai. Un libellé fait seulement d'espaces compte comme
-     * vide.
-     */
     public function getDisplayName(): string
     {
         $label = trim($this->label ?? '');

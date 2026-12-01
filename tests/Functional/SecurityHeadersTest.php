@@ -8,10 +8,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 
-/**
- * En-têtes de sécurité posés par nelmio/security-bundle sur toutes les
- * réponses, et CSP à nonces des pages HTML.
- */
 final class SecurityHeadersTest extends WebTestCase
 {
     public function testPageCarriesAStrictNonceBasedPolicy(): void
@@ -27,8 +23,6 @@ final class SecurityHeadersTest extends WebTestCase
             "base-uri 'none'",
             "form-action 'self'",
             "frame-ancestors 'none'",
-            // Aperçus de l'écran d'affichage, et widget Turnstile de la
-            // connexion et de « mot de passe oublié ».
             "frame-src 'self' https://challenges.cloudflare.com",
             "img-src 'self' data:",
             "object-src 'none'",
@@ -37,7 +31,6 @@ final class SecurityHeadersTest extends WebTestCase
         ]));
         self::assertResponseNotHasHeader('Content-Security-Policy-Report-Only');
         self::assertResponseNotHasHeader('X-Content-Security-Policy');
-        // Turbo lit le nonce de la page pour sa barre de progression.
         self::assertSame($nonce, $crawler->filter('meta[name="csp-nonce"]')->attr('content'));
         self::assertSame($nonce, $crawler->filter('script[type="module"]')->attr('nonce'));
     }
@@ -74,13 +67,9 @@ final class SecurityHeadersTest extends WebTestCase
         self::assertResponseHeaderSame('Referrer-Policy', 'strict-origin-when-cross-origin');
         self::assertResponseHeaderSame('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
         self::assertResponseHeaderSame('Cross-Origin-Opener-Policy', 'same-origin');
-        // HSTS est posé par le serveur qui termine le TLS, pas par l'application.
         self::assertResponseNotHasHeader('Strict-Transport-Security');
     }
 
-    /**
-     * Nonce du <script type="importmap"> de la page.
-     */
     private function nonceOf(Crawler $crawler): string
     {
         $nonce = $crawler->filter('script[type="importmap"]')->attr('nonce');

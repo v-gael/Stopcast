@@ -1,58 +1,35 @@
-# see https://symfony.com/doc/current/reference/configuration/framework.html
 framework:
     secret: '%env(APP_SECRET)%'
 
-    # Note that the session will be started ONLY if you read or write from it.
     session:
-        # Sessions sur Redis, partagées par tous les conteneurs app ; Redis
-        # indisponible, la session ne s'ouvre pas (pas de repli sur le disque).
-        # Une session expire au bout de gc_maxlifetime (RedisSessionHandler).
         handler_id: '%env(REDIS_URL)%'
-        # Cookie limité à la durée du navigateur ; la session expire après
-        # 2 h d'inactivité. « Se souvenir de moi » prend le relais au-delà.
         cookie_lifetime: 0
         gc_maxlifetime: 7200
         cookie_httponly: true
         cookie_samesite: lax
 
-    # Proxys dont Symfony croit les en-têtes X-Forwarded-* (IP du client,
-    # HTTPS, hôte, port), et hôtes acceptés dans l'en-tête Host : voir
-    # TRUSTED_PROXIES et TRUSTED_HOSTS dans .env.
     trusted_proxies: '%env(TRUSTED_PROXIES)%'
     trusted_headers: ['x-forwarded-for', 'x-forwarded-proto', 'x-forwarded-host', 'x-forwarded-port']
     trusted_hosts: '%env(TRUSTED_HOSTS)%'
 
     http_client:
         scoped_clients:
-            # siteverify de Cloudflare Turnstile (TurnstileVerifier). Au-delà
-            # de 5 s, le jeton passe avec un warning : pas de nouvel essai.
             turnstile.client:
                 base_uri: 'https://challenges.cloudflare.com'
                 timeout: 5
                 max_duration: 5
-            # API Pwned Passwords, branchée sur le validateur par Kernel. Au-delà
-            # de 5 s, le mot de passe est accepté : le formulaire n'attend pas.
             hibp.client:
                 base_uri: 'https://api.pwnedpasswords.com'
                 timeout: 5
                 max_duration: 5
-            # Client d'asset_mapper (alias dans services.yaml) : importmap:audit
-            # s'authentifie auprès de l'API GitHub, au-delà de la limite anonyme
-            # de 60 requêtes par heure. Le scope réserve le jeton à
-            # api.github.com : les téléchargements jsDelivr partent sans lui.
-            # Jeton vide (hors CI) : requête anonyme.
             github.client:
                 scope: '^https://api\.github\.com/'
                 auth_bearer: '%env(GITHUB_ADVISORIES_TOKEN)%'
 
-    #esi: true
-    #fragments: true
 
 when@prod:
     framework:
         session:
-            # Le préfixe __Host- exige Secure, Path=/ et aucun Domain : un
-            # autre site du domaine parent ne peut pas masquer le cookie.
             name: __Host-SESSID
             cookie_secure: true
             cookie_path: /
@@ -63,14 +40,9 @@ when@test:
         session:
             storage_factory_id: session.storage.factory.mock_file
         http_client:
-            # Aucun appel réseau : flux GTFS-RT simulé à partir de la base, 404
-            # pour toute autre URL. Les tests qui remplacent http_client dans le
-            # conteneur gardent la main.
             mock_response_factory: App\Tests\Support\RealtimeFeedMock
             scoped_clients:
-                # Aucun appel à Cloudflare : la réponse dépend du jeton envoyé.
                 turnstile.client:
                     mock_response_factory: App\Tests\Support\TurnstileSiteverifyMock
-                # Aucun appel à GitHub ni à jsDelivr : le mock garde les requêtes.
                 github.client:
                     mock_response_factory: App\Tests\Support\GithubApiMock

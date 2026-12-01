@@ -20,13 +20,9 @@ final class HomeTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSame('fr', $crawler->filter('html')->attr('lang'));
         self::assertSelectorTextSame('h1', 'Le panneau de votre arrêt, sur un écran chez vous');
-        // Aucune session ouverte pour un simple visiteur.
         self::assertSame([], $client->getResponse()->headers->getCookies());
     }
 
-    /**
-     * Haut de page : trois boutons sur une ligne, puis le réseau desservi.
-     */
     public function testHeroLeadsToTheAccessRequestTheCodeAndHowItWorks(): void
     {
         $client = self::createClient();
@@ -42,10 +38,6 @@ final class HomeTest extends WebTestCase
         self::assertStringContainsString('Toutes les lignes du réseau TCAT, à Troyes', $hero->text());
     }
 
-    /**
-     * Les écrans de la page sont la vraie page d'affichage, sur le jeu de
-     * démo : plus d'image animée.
-     */
     public function testScreensAreTheDisplayPageOnTheDemoDataset(): void
     {
         $client = self::createClient();
@@ -82,11 +74,6 @@ final class HomeTest extends WebTestCase
         self::assertStringContainsString('Service indépendant, sans lien avec la TCAT ni avec Troyes Champagne Métropole.', $crawler->filter('footer')->text());
     }
 
-    /**
-     * « Se connecter », en haut à droite, ouvre le panneau de connexion : un
-     * popover natif qui porte le formulaire. Le lien GitHub est passé dans le
-     * pied de page, et la carte du bas de page a disparu.
-     */
     public function testHeaderOpensTheLoginPanel(): void
     {
         $client = self::createClient();
@@ -111,10 +98,6 @@ final class HomeTest extends WebTestCase
         self::assertSame('/reset-password', $crawler->filter('#connexion')->selectLink('Mot de passe oublié ?')->attr('href'));
     }
 
-    /**
-     * Clé de site de test de .env : le widget s'affiche sans compte Cloudflare.
-     * Il n'est créé qu'à l'ouverture du panneau (data-login-panel-target).
-     */
     public function testLoginPanelDefersTheTurnstileWidget(): void
     {
         $client = self::createClient();
@@ -144,13 +127,9 @@ final class HomeTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertCount(1, $crawler->filter('header #connexion form[action="/login"]'));
-        // Aucune session ouverte pour un simple visiteur.
         self::assertSame([], $client->getResponse()->headers->getCookies());
     }
 
-    /**
-     * Le parcours de mot de passe a son propre formulaire : pas de second en en-tête.
-     */
     public function testPasswordResetPageHasNoLoginPanel(): void
     {
         $client = self::createClient();

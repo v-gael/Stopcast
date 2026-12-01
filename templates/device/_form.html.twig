@@ -1,9 +1,3 @@
-{#
- # Formulaire d'un dispositif (ajout et modification), dans la disposition de sa page :
- # le formulaire sur un tiers, un écran de test sur deux. L'écran de test suit la saisie
- # (libellé, durée d'un écran, couleurs) sans rien enregistrer.
- # Attend « form », « submit_label » et « cancel_url ».
- #}
 {% set device = form.vars.value %}
 <div class="grid items-start gap-6 lg:grid-cols-3"
      data-controller="device-bench"

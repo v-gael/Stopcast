@@ -9,33 +9,22 @@ use App\Dto\GtfsRt\NextPassage;
 use App\Entity\Quay;
 use Psr\Clock\ClockInterface;
 
-/**
- * Prochains passages aux quais, lus dans l'index que realtime-worker
- * rafraîchit (PassageIndexRefresher) : ni téléchargement, ni décodage, ni
- * requête SQL, quel que soit le nombre d'écrans qui lisent en même temps. Un
- * index absent n'est pas recalculé ici : l'écran affiche « flux indisponible ».
- */
 final readonly class NextPassageFinder
 {
     public function __construct(
         private PassageIndexStore $store,
         private TripUpdatesFeed $tripUpdatesFeed,
         private ClockInterface $clock,
-        /** Passages lus par quai : ceux d'un écran (DisplayPage::PASSAGES_PER_SCREEN). */
         private int $limit = DisplayPage::PASSAGES_PER_SCREEN,
     ) {
     }
 
     /**
-     * Prochains passages de chaque quai, dans l'ordre, sans ceux tenus pour partis
-     * (NextPassage::isStillExpectedAt()),
-     * dans la limite de $limit par quai.
-     *
      * @param Quay[] $quays
      *
-     * @return array<string, NextPassage[]> indexé par stop_id ; un quai sans passage a une liste vide
+     * @return array<string, NextPassage[]>
      *
-     * @throws InvalidGtfsRealtimeFeedException index absent, ou flux périmé
+     * @throws InvalidGtfsRealtimeFeedException
      */
     public function forQuays(array $quays): array
     {

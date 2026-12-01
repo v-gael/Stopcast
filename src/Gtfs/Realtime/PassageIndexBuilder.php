@@ -12,23 +12,6 @@ use App\Repository\TripRepository;
 use Psr\Clock\ClockInterface;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientExceptionInterface;
 
-/**
- * Construit l'index des passages de tous les quais : télécharge le flux temps
- * réel, le décode, et le croise avec la base, en une requête pour les quais,
- * une pour les lignes et une pour les trajets (deux si des courses sont écrites
- * sans leur service), quel que soit le nombre de quais et de passages.
- *
- * Volontairement pas de croisement avec les horaires théoriques (stop_times.txt) :
- * on fait confiance au stop_id (garanti fiable par le standard GTFS-RT) et au route_id
- * tel que fourni par le flux RT, même si celui-ci peut parfois désigner une ligne "sœur"
- * (ex: variante de service) plutôt que la ligne exacte — accepté comme compromis.
- *
- * Seule exception : le trajet statique, retrouvé par son trip_id, donne la
- * destination de chaque passage, avec repli sur le nom long de la ligne
- * (voir docs/adr/0001-destination-par-trajet.md), et son terminus : un passage
- * au quai où son trajet se termine n'est pas affiché, personne ne pouvant y
- * monter (voir docs/adr/0002-terminus-par-trajet.md).
- */
 final readonly class PassageIndexBuilder
 {
     private const string QUAY_PREFIX = '0:';
@@ -44,12 +27,8 @@ final readonly class PassageIndexBuilder
     }
 
     /**
-     * Tous les passages à venir affichables, sans limite par quai. L'âge du
-     * flux n'est pas vérifié : l'index en garde le timestamp, et l'heure de
-     * sa construction pour un flux qui n'en a pas.
-     *
-     * @throws InvalidGtfsRealtimeFeedException flux illisible
-     * @throws HttpClientExceptionInterface     téléchargement impossible
+     * @throws InvalidGtfsRealtimeFeedException
+     * @throws HttpClientExceptionInterface
      */
     public function build(): PassageIndex
     {
@@ -66,7 +45,6 @@ final readonly class PassageIndexBuilder
 
             $tripIds = array_values(array_unique(array_filter(array_column($candidates, 'tripId'), static fn (string $tripId): bool => '' !== $tripId)));
             $tripsByTripId = $this->tripRepository->findHeadsignsAndTerminiByGtfsTripIds($tripIds);
-            // Course écrite sans son service (`C2026456`) : retrouvée par la fin du trip_id.
             $tripsByTripId += $this->tripRepository->findHeadsignsAndTerminiByCourseIds(
                 array_values(array_filter($tripIds, static fn (string $tripId): bool => !isset($tripsByTripId[$tripId]))),
             );
@@ -82,7 +60,6 @@ final readonly class PassageIndexBuilder
 
             $trip = $tripsByTripId[$candidate['tripId']] ?? null;
 
-            // Trajet ou terminus inconnu : le passage reste affiché.
             if (null !== $trip && $this->endsItsTrip($candidate, $trip)) {
                 continue;
             }
@@ -91,7 +68,6 @@ final readonly class PassageIndexBuilder
                 routeShortName: $route->getShortName(),
                 routeColor: $route->getColor(),
                 routeTextColor: $route->getTextColor(),
-                // Repli sur le nom de la ligne si le trajet est inconnu ou sans destination.
                 headsign: $trip['headsign'] ?? $route->getLongName(),
                 expectedAt: $candidate['expectedAt'],
             );
@@ -109,15 +85,6 @@ final readonly class PassageIndexBuilder
     }
 
     /**
-     * Les passages, rattachés aux quais de la base. Le stop_id du flux est
-     * gardé s'il est connu tel quel ; sinon, s'il l'est précédé de
-     * QUAY_PREFIX, c'est ce quai. Depuis le 2026-11-20, le flux de TCAT écrit
-     * `PAt01` pour le quai `0:PAt01` de son référentiel, mais garde `30000`
-     * pour ses quais sans préfixe. La casse compte : `0:BRO02` et `0:BRo02`
-     * sont deux quais. Des passages dont aucun ne tombe sur un quai connu
-     * sont signalés (RealtimeFeedMismatchLogger) : les écrans resteraient
-     * vides sans que le flux soit en panne.
-     *
      * @param list<array{stopId: string, stopSequence: int|null, routeId: string, tripId: string, expectedAt: \DateTimeImmutable}> $candidates
      *
      * @return list<array{stopId: string, stopSequence: int|null, routeId: string, tripId: string, expectedAt: \DateTimeImmutable}>
@@ -153,11 +120,6 @@ final readonly class PassageIndexBuilder
     }
 
     /**
-     * Le passage est-il l'arrivée de son trajet au terminus ? Sur une boucle,
-     * le quai de départ est aussi le terminus : seule la séquence distingue
-     * le départ, affiché, de l'arrivée. Sans séquence, dans le flux ou en
-     * base, tout passage au quai terminus est masqué.
-     *
      * @param array{stopId: string, stopSequence: int|null}                      $candidate
      * @param array{terminusStopId: string|null, terminusStopSequence: int|null} $trip
      */

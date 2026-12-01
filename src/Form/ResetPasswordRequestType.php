@@ -13,10 +13,6 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
 /**
- * Demande de réinitialisation du mot de passe : l'email du compte, sous
- * captcha Turnstile. Le captcha est validé avec le formulaire, avant la
- * limite de débit du contrôleur : un captcha raté ne la consomme pas.
- *
  * @extends AbstractType<array{email: string}>
  */
 final class ResetPasswordRequestType extends AbstractType

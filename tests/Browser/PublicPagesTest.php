@@ -15,10 +15,6 @@ use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelper;
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
 use Zenstruck\Foundry\Attribute\ResetDatabase;
 
-/**
- * Pages publiques dans Chrome, sans session : aucune erreur de console ni
- * violation CSP.
- */
 #[Group('browser')]
 #[ResetDatabase]
 final class PublicPagesTest extends PantherTestCase
@@ -44,11 +40,6 @@ final class PublicPagesTest extends PantherTestCase
         $this->visitWithCleanConsole($this->anonymousClient(), $path);
     }
 
-    /**
-     * Le widget Turnstile (vrai script de Cloudflare, clé de test) n'est créé
-     * qu'à l'ouverture du panneau de connexion, puis remplit son champ sans
-     * violation CSP.
-     */
     public function testLoginPanelGetsATurnstileTokenOnceOpened(): void
     {
         $client = $this->anonymousClient();
@@ -60,10 +51,6 @@ final class PublicPagesTest extends PantherTestCase
         $this->assertNoBrowserErrors($client, 'widget Turnstile');
     }
 
-    /**
-     * Retour arrière vers la vitrine gardée par Turbo : panneau fermé, sans
-     * widget recréé.
-     */
     public function testShowcaseRestoredByTurboComesBackWithTheLoginPanelClosed(): void
     {
         $client = $this->anonymousClient();
@@ -81,9 +68,6 @@ final class PublicPagesTest extends PantherTestCase
         $this->assertNoBrowserErrors($client, 'retour arrière vers la vitrine');
     }
 
-    /**
-     * Après un échec de connexion, la vitrine revient avec le panneau ouvert.
-     */
     public function testFailedLoginReopensTheLoginPanel(): void
     {
         UserFactory::createOne(['email' => 'lea@example.com']);
@@ -106,8 +90,6 @@ final class PublicPagesTest extends PantherTestCase
     public function testInvitationPageHasACleanConsole(): void
     {
         $invitee = UserFactory::new()->pending()->create(['email' => 'paul@example.com']);
-        // Le jeton que UserInviter mettrait dans l'email, que ce processus ne lit pas.
-        // L'interface ne déclare pas la durée de vie, que la classe accepte.
         $resetPasswordHelper = self::getContainer()->get(ResetPasswordHelperInterface::class);
         self::assertInstanceOf(ResetPasswordHelper::class, $resetPasswordHelper);
         $token = $resetPasswordHelper->generateResetToken($invitee, UserInviter::INVITATION_LIFETIME)->getToken();
@@ -118,12 +100,6 @@ final class PublicPagesTest extends PantherTestCase
         self::assertSelectorTextContains('main', 'Choisissez votre mot de passe');
     }
 
-    /**
-     * Entre deux rafraîchissements, le contrôleur recompte les délais : un
-     * passage qui arrive à son heure passe de « 2 min » au pictogramme du bus
-     * à quai. L'écran de la vitrine est figé, l'heure du premier passage y est
-     * ramenée à celle de l'écran.
-     */
     public function testPassageReachingItsTimeSwitchesToTheBusAtStop(): void
     {
         $client = $this->anonymousClient();
@@ -142,9 +118,6 @@ final class PublicPagesTest extends PantherTestCase
         $this->assertNoBrowserErrors($client, 'bus à quai');
     }
 
-    /**
-     * Écran sans cookie : l'écran d'appairage demande un code.
-     */
     public function testDisplayPairingScreenHasACleanConsole(): void
     {
         $client = $this->anonymousClient();

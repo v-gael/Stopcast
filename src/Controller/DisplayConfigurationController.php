@@ -23,10 +23,6 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[Route('/display-configurations')]
 final class DisplayConfigurationController extends AbstractController
 {
-    /**
-     * « ?device={id} » est le dispositif qui reçoit le quai : sans lui, 404 ;
-     * celui d'un autre compte, 403.
-     */
     #[Route('/new', name: 'app_display_configuration_new', methods: ['GET', 'POST'])]
     public function new(
         Request $request,
@@ -118,10 +114,6 @@ final class DisplayConfigurationController extends AbstractController
         return $this->redirectToDevice($configuration);
     }
 
-    /**
-     * Affiche (« active=1 ») ou masque (« active=0 ») la configuration : l'état demandé, pas une bascule,
-     * pour qu'un double envoi ne la remette pas dans l'état d'avant.
-     */
     #[Route('/{id}/visibility', name: 'app_display_configuration_visibility', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
     #[IsGranted(DisplayConfigurationVoter::EDIT, 'configuration')]
     #[IsCsrfTokenValid(new Expression('"display-configuration-visibility-" ~ args["configuration"].getId()'))]

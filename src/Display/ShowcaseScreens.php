@@ -6,30 +6,15 @@ namespace App\Display;
 
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * Jeu de démo des écrans de la vitrine (page d'accueil), écrit ici et pas en
- * base : les vrais passages laisseraient la page vide la nuit. Relevé une fois
- * sur les horaires planifiés du réseau TCAT, un mardi à 8 h 50, sur les quais
- * les plus desservis des trois arrêts qui comptent le plus de passages ; le
- * deuxième porte un libellé, le troisième n'a volontairement aucun passage.
- * À mettre à jour à la main si les lignes changent.
- *
- * L'écran est figé à 8 h 50 du jour : les délais affichés restent ceux du
- * relevé, jamais un bus à quai.
- */
 final readonly class ShowcaseScreens
 {
     public const int HOUR = 8;
 
     public const int MINUTE = 50;
 
-    /** Quais du dispositif « Maison » du parcours « Comment ça marche » : les premiers du jeu. */
     private const int WALKTHROUGH_DEVICE_QUAYS = 2;
 
     /**
-     * Titre de l'écran, puis ses passages : ligne, couleur de fond, couleur du
-     * texte, destination, secondes après 8 h 50.
-     *
      * @var list<array{string, list<array{string, string, string, string, int}>}>
      */
     private const array SCREENS = [
@@ -40,7 +25,6 @@ final readonly class ShowcaseScreens
             ['1', '009DE0', 'FFFFFF', 'CENTRE ADMINISTRATIF', 577],
             ['N', 'CDDE8D', '000000', 'COEUR DE TROYES', 896],
         ]],
-        // Quai PATTON, vers le centre administratif.
         ['Direction travail', [
             ['N', 'CDDE8D', '000000', 'COEUR DE TROYES', 143],
             ['4', 'F29400', '000000', 'HAMELET-DULOU', 480],
@@ -56,19 +40,13 @@ final readonly class ShowcaseScreens
     ) {
     }
 
-    /**
-     * L'heure figée des écrans : 8 h 50 du jour.
-     */
     public function now(): \DateTimeImmutable
     {
         return $this->clock->now()->setTime(self::HOUR, self::MINUTE);
     }
 
     /**
-     * Écrans du dispositif « Maison » du parcours, où le visiteur ajoute les
-     * deux premiers quais du jeu.
-     *
-     * @return list<Screen> dans l'ordre de rotation
+     * @return list<Screen>
      */
     public function walkthroughDevice(): array
     {
@@ -76,7 +54,7 @@ final readonly class ShowcaseScreens
     }
 
     /**
-     * @return list<Screen> dans l'ordre de rotation
+     * @return list<Screen>
      */
     public function all(): array
     {

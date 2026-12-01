@@ -10,10 +10,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Zenstruck\Foundry\Attribute\ResetDatabase;
 
-/**
- * Attribution des données GTFS exigée par la licence ODbL : producteur et
- * licence, sur une page publique plutôt que sur l'écran d'affichage.
- */
 #[ResetDatabase]
 final class DataSourcesTest extends WebTestCase
 {
@@ -32,7 +28,6 @@ final class DataSourcesTest extends WebTestCase
         self::assertSame('https://transport.data.gouv.fr/datasets/donnees-tcat-troyes-champagne-metropole-1', $main->selectLink('TCAT – Troyes Champagne Métropole')->attr('href'));
         self::assertSame('https://opendatacommons.org/licenses/odbl/1.0/', $main->selectLink('licence ODbL')->attr('href'));
         self::assertSame('page', $this->footerNav($crawler)->selectLink('Sources des données')->attr('aria-current'));
-        // Aucune session ouverte pour un simple visiteur.
         self::assertSame([], $client->getResponse()->headers->getCookies());
     }
 

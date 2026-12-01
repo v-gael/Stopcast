@@ -12,8 +12,6 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 trait HealthcheckPingsTrait
 {
     /**
-     * URL des pings envoyés.
-     *
      * @var list<string>
      */
     private array $pings = [];

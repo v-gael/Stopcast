@@ -1,16 +1,6 @@
 /* stimulusFetch: 'lazy' */
 import { Controller } from '@hotwired/stimulus';
 
-/*
- * Écran de la vitrine, dans un cadre de la page d'accueil. Il obéit aux
- * commandes que la page lui envoie par postMessage, de la même origine
- * seulement : { screen: 'idle' | 'pairing' | 'display' }, ou
- * { screen: 'url', text } pour l'adresse en cours de saisie. 'display' lance
- * la rotation depuis le premier écran.
- *
- * Il annonce à la page chaque écran montré ({ shown: index }), pour qu'elle
- * suive la rotation.
- */
 export default class extends Controller {
     static targets = ['panel', 'url'];
 
@@ -45,7 +35,6 @@ export default class extends Controller {
             this.#countDown();
         }
 
-        // Rotation lancée avec les écrans, arrêtée quand ils sont cachés (« Recommencer »).
         const display = this.application.getControllerForElementAndIdentifier(this.#panel('display'), 'display');
 
         if (data.screen === 'display') {
@@ -55,10 +44,6 @@ export default class extends Controller {
         }
     }
 
-    /*
-     * Le disque du compte à rebours se retire sur une minute, comme sur un
-     * vrai écran d'appairage (pairing_controller.js).
-     */
     #countDown() {
         const countdown = this.#panel('pairing').querySelector('.pairing__countdown');
         const start = performance.now();

@@ -17,10 +17,6 @@ use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
 /**
- * Demande d'accès d'un visiteur : son email et un message facultatif, sous
- * captcha Turnstile. Le captcha est validé avec le formulaire, avant la
- * limite de débit du contrôleur : un captcha raté ne la consomme pas.
- *
  * @extends AbstractType<array{email: string, message: ?string}>
  */
 final class AccessRequestType extends AbstractType

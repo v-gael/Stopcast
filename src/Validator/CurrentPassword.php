@@ -7,11 +7,6 @@ namespace App\Validator;
 use Symfony\Component\Validator\Attribute\HasNamedArguments;
 use Symfony\Component\Validator\Constraint;
 
-/**
- * Mot de passe actuel du compte connecté, avec un nombre d'essais limité par
- * compte (limiteur current_password) : remplace UserPassword sur les
- * formulaires de l'espace qui le demandent.
- */
 #[\Attribute(\Attribute::TARGET_PROPERTY | \Attribute::TARGET_METHOD)]
 final class CurrentPassword extends Constraint
 {

@@ -16,12 +16,6 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-/**
- * Flux des mises à jour de trajets (GTFS_REALTIME_TRIP_UPDATES_URL),
- * téléchargé sans cache et décodé. Un flux est frais si son header.timestamp
- * a au plus GTFS_REALTIME_MAX_AGE secondes ; un timestamp absent (0) ou dans
- * le futur compte comme frais.
- */
 final readonly class TripUpdatesFeed
 {
     public function __construct(
@@ -35,9 +29,7 @@ final readonly class TripUpdatesFeed
     }
 
     /**
-     * Le corps brut du flux, tel que le producteur le sert.
-     *
-     * @throws HttpClientExceptionInterface téléchargement impossible
+     * @throws HttpClientExceptionInterface
      */
     public function downloadRaw(): string
     {
@@ -45,9 +37,7 @@ final readonly class TripUpdatesFeed
     }
 
     /**
-     * Un corps décodé, sans vérifier son âge.
-     *
-     * @throws InvalidGtfsRealtimeFeedException flux illisible
+     * @throws InvalidGtfsRealtimeFeedException
      */
     public function decode(string $raw): FeedMessage
     {
@@ -59,8 +49,6 @@ final readonly class TripUpdatesFeed
             throw InvalidGtfsRealtimeFeedException::undecodable($this->url, $exception);
         }
 
-        // Le header est obligatoire en GTFS-RT ; un corps vide se décode
-        // sans erreur en un flux sans header.
         if (!$feed->hasHeader()) {
             throw InvalidGtfsRealtimeFeedException::missingHeader($this->url);
         }
@@ -69,9 +57,7 @@ final readonly class TripUpdatesFeed
     }
 
     /**
-     * @param int $headerTimestamp header.timestamp d'un flux, 0 s'il est absent
-     *
-     * @throws InvalidGtfsRealtimeFeedException flux périmé
+     * @throws InvalidGtfsRealtimeFeedException
      */
     public function assertFresh(int $headerTimestamp): void
     {
@@ -83,10 +69,7 @@ final readonly class TripUpdatesFeed
     }
 
     /**
-     * L'index est-il encore frais ? Mesuré sur le timestamp de son flux, ou
-     * à défaut sur l'heure de sa construction (PassageIndex::publishedAt).
-     *
-     * @throws InvalidGtfsRealtimeFeedException index périmé
+     * @throws InvalidGtfsRealtimeFeedException
      */
     public function assertIndexFresh(PassageIndex $index): void
     {
@@ -98,9 +81,6 @@ final readonly class TripUpdatesFeed
         return $this->ageAt(self::timestampOf($feed));
     }
 
-    /**
-     * @param int $headerTimestamp header.timestamp d'un flux, 0 s'il est absent
-     */
     public function ageAt(int $headerTimestamp): FeedAge
     {
         if (0 === $headerTimestamp) {
@@ -114,12 +94,7 @@ final readonly class TripUpdatesFeed
     }
 
     /**
-     * Passages à venir lus dans le flux, avant tout croisement avec la base :
-     * ni trajet supprimé du service, ni arrêt sauté, ni passage dont l'heure
-     * est dépassée de plus de NextPassage::OVERDUE_GRACE_SECONDS. Un même trajet ne compte qu'un passage par quai. La
-     * stop_sequence du passage est null si le flux ne la donne pas.
-     *
-     * @param array<string, mixed>|null $stopIds quais demandés, en clés ; null pour tous
+     * @param array<string, mixed>|null $stopIds
      *
      * @return list<array{stopId: string, stopSequence: int|null, routeId: string, tripId: string, expectedAt: \DateTimeImmutable}>
      */
@@ -133,12 +108,10 @@ final readonly class TripUpdatesFeed
             $tripUpdate = $entity->getTripUpdate();
             $trip = $tripUpdate?->getTrip();
 
-            // Sans TripUpdate ni TripDescriptor, pas de ligne à afficher.
             if (null === $tripUpdate || null === $trip) {
                 continue;
             }
 
-            // Trajet supprimé du service : aucun de ses passages n'est à afficher.
             if (\in_array($trip->getScheduleRelationship(), [TripScheduleRelationship::CANCELED, TripScheduleRelationship::DELETED], true)) {
                 continue;
             }
@@ -151,8 +124,6 @@ final readonly class TripUpdatesFeed
 
             $tripId = $trip->getTripId();
 
-            // Un même trip ne dessert un quai donné qu'une fois dans sa course :
-            // un quai retenu ou sauté n'est plus examiné pour ce trip.
             $settledStopIds = [];
             $provisional = $this->startsWithProvisionalTimes($tripUpdate, $headerTimestamp);
 
@@ -160,9 +131,6 @@ final readonly class TripUpdatesFeed
                 $stopTimeStopId = $stopTimeUpdate->getStopId();
                 $time = $this->timeOf($stopTimeUpdate);
 
-                // Heures provisoires en tête d'une course pas encore partie :
-                // ignorées jusqu'au premier quai qui a une autre heure, qu'il
-                // soit demandé ou non.
                 if ($provisional && $time === $headerTimestamp) {
                     continue;
                 }
@@ -175,7 +143,6 @@ final readonly class TripUpdatesFeed
                     continue;
                 }
 
-                // Arrêt sauté : le bus passe sans s'arrêter au quai.
                 if (StopScheduleRelationship::SKIPPED === $stopTimeUpdate->getScheduleRelationship()) {
                     $settledStopIds[$stopTimeStopId] = true;
 
@@ -188,8 +155,6 @@ final readonly class TripUpdatesFeed
 
                 $expectedAt = $now->setTimestamp($time);
 
-                // Le quai encore listé n'est pas passé, même après son heure :
-                // seul un passage dépassé au-delà du délai de grâce est écarté.
                 if (!NextPassage::isStillExpected($expectedAt, $now)) {
                     continue;
                 }
@@ -208,9 +173,6 @@ final readonly class TripUpdatesFeed
         return $stopTimes;
     }
 
-    /**
-     * header.timestamp du flux, 0 s'il est absent.
-     */
     public static function timestampOf(FeedMessage $feed): int
     {
         return (int) ($feed->getHeader()?->getTimestamp() ?? 0);
@@ -221,13 +183,6 @@ final readonly class TripUpdatesFeed
         return $this->url;
     }
 
-    /**
-     * Course pas encore partie dont le flux ne connaît pas encore les heures :
-     * son premier quai listé est son premier arrêt (stop_sequence 1), à
-     * l'heure du flux lui-même. TCAT donne alors cette heure à une série de
-     * quais de tête, dans l'attente de la vraie. En cours de trajet, l'heure du
-     * flux veut au contraire dire que le bus arrive : elle est gardée.
-     */
     private function startsWithProvisionalTimes(TripUpdate $tripUpdate, int $headerTimestamp): bool
     {
         $first = $tripUpdate->getStopTimeUpdate()[0] ?? null;
@@ -238,10 +193,6 @@ final readonly class TripUpdatesFeed
             && $headerTimestamp === $this->timeOf($first);
     }
 
-    /**
-     * Heure du passage au quai, 0 s'il n'en a pas. Le départ peut ne porter
-     * qu'un delay (heure à 0) : on se rabat alors sur l'arrivée.
-     */
     private function timeOf(StopTimeUpdate $stopTimeUpdate): int
     {
         return $this->timeOfEvent($stopTimeUpdate->getDeparture()) ?: $this->timeOfEvent($stopTimeUpdate->getArrival());

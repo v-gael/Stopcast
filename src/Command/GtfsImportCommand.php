@@ -20,11 +20,6 @@ use Symfony\Component\Scheduler\Attribute\AsCronTask;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\HttpExceptionInterface;
 
-/**
- * Lancée chaque nuit à 3 h par le worker, avant la purge (3 h 15) et la
- * sauvegarde (3 h 30), avec --if-changed : le référentiel n'est importé que
- * s'il a changé. Chaque réussite est signalée à Healthchecks.io.
- */
 #[AsCommand(
     name: 'app:gtfs:import',
     description: 'Télécharge et importe le référentiel GTFS statique (routes, quais)',
@@ -62,7 +57,6 @@ class GtfsImportCommand extends Command
             return $this->fail($io, 'Impossible de télécharger le flux GTFS : '.$exception->getMessage());
         }
 
-        // Lancée par le scheduler, la sortie console est perdue : le log reste.
         if (!$summary instanceof GtfsImportSummary) {
             $this->logger->info('GTFS import: the feed is unchanged, import skipped.');
             $io->success('Référentiel inchangé : import sauté.');
@@ -76,9 +70,6 @@ class GtfsImportCommand extends Command
         return Command::SUCCESS;
     }
 
-    /**
-     * Pas de ping : c'est son absence qui alerte, et l'erreur remonte par les logs.
-     */
     private function fail(SymfonyStyle $io, string $error): int
     {
         $this->logger->error('GTFS import failed: {error}', ['error' => $error]);

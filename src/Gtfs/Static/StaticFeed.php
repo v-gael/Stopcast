@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace App\Gtfs\Static;
 
-/**
- * Contenu d'une archive GTFS statique, lu par StaticFeedReader et prêt à
- * être persisté.
- */
 final readonly class StaticFeed
 {
     /**

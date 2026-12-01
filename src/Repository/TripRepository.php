@@ -19,13 +19,9 @@ class TripRepository extends ServiceEntityRepository
     }
 
     /**
-     * Destination et terminus (quai et séquence) des trajets connus parmi ceux
-     * demandés, en une seule requête. Les trajets inconnus sont absents du
-     * résultat.
-     *
      * @param string[] $gtfsTripIds
      *
-     * @return array<string, array{headsign: string|null, terminusStopId: string|null, terminusStopSequence: int|null}> indexé par trip_id
+     * @return array<string, array{headsign: string|null, terminusStopId: string|null, terminusStopSequence: int|null}>
      */
     public function findHeadsignsAndTerminiByGtfsTripIds(array $gtfsTripIds): array
     {
@@ -54,16 +50,9 @@ class TripRepository extends ServiceEntityRepository
     }
 
     /**
-     * Destination et terminus des courses demandées par la fin de leur
-     * trip_id, en une seule requête : le flux de TCAT écrit `C2026456` pour les
-     * trajets `PS : Lu Ma Je VeC2026456` et `PS : MeC2026456`, un par service.
-     * Une course n'est retenue que si tous ses trajets ont la même destination
-     * et le même terminus (quai et séquence) ; sinon, comme une course sans
-     * trajet, elle est absente du résultat.
+     * @param string[] $courseIds
      *
-     * @param string[] $courseIds lettre C suivie de chiffres, sans caractère spécial de LIKE
-     *
-     * @return array<string, array{headsign: string|null, terminusStopId: string|null, terminusStopSequence: int|null}> indexé par course
+     * @return array<string, array{headsign: string|null, terminusStopId: string|null, terminusStopSequence: int|null}>
      */
     public function findHeadsignsAndTerminiByCourseIds(array $courseIds): array
     {

@@ -12,10 +12,6 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Zenstruck\Foundry\Attribute\ResetDatabase;
 
-/**
- * Limite des demandes d'accès : 5 demandes par heure et par adresse IP, que
- * l'adresse saisie ait un compte ou non.
- */
 #[ResetDatabase]
 final class AccessRequestThrottlingTest extends WebTestCase
 {
@@ -28,8 +24,6 @@ final class AccessRequestThrottlingTest extends WebTestCase
     protected function setUp(): void
     {
         $this->client = self::createClient();
-        // Le compteur vit en mémoire dans le conteneur : il doit survivre
-        // d'une requête à l'autre.
         $this->client->disableReboot();
 
         UserFactory::createOne(['email' => 'admin@stopcast.test', 'role' => Role::Admin]);
@@ -47,10 +41,6 @@ final class AccessRequestThrottlingTest extends WebTestCase
         $this->assertRefused();
     }
 
-    /**
-     * Le captcha est validé avec le formulaire, avant la limite : un robot
-     * sans jeton valide ne bloque pas les demandes de son IP.
-     */
     public function testFailedTurnstileChecksDoNotCountTowardsTheLimit(): void
     {
         for ($i = 1; $i <= 5; ++$i) {

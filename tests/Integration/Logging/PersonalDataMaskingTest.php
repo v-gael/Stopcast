@@ -30,8 +30,6 @@ final class PersonalDataMaskingTest extends KernelTestCase
         self::assertFalse($handler->hasErrorThatContains('jeanne@example.com'));
     }
 
-    // Le RouterListener de Symfony journalise les paramètres de la route, dont
-    // le jeton seul, hors de toute URL.
     public function testMatchedRouteLogMasksTheBareToken(): void
     {
         $logger = self::getContainer()->get('monolog.logger.request');
@@ -67,9 +65,6 @@ final class PersonalDataMaskingTest extends KernelTestCase
         self::ensureKernelShutdown();
     }
 
-    // Toute route à jeton est masquée par le masqueur et par le journal
-    // d'accès de Caddy, qui recopient son chemin : une nouvelle route ou un
-    // renommage fait échouer ce test.
     #[DataProvider('tokenRouteProvider')]
     public function testTokenRouteIsMaskedByTheMaskerAndTheAccessLog(string $routeName): void
     {

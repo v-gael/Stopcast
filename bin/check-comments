@@ -1,0 +1,243 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+const BASELINE = 'comments-baseline.json';
+
+const CHECKED = '/\.(php|twig|js|css|ya?ml|neon|xml)(\.dist)?$/';
+
+const EXCLUDED = '#^(bin/|ops/|frankenphp/|migrations/|\.github/|\.githooks/|compose[^/]*$|config/reference\.php$|importmap\.php$|\.trivyignore)#';
+
+const DIRECTIVE = '/stimulusFetch|yaml-language-server|^\s*###[<>]|@phpstan-ignore/';
+
+const DOC_TAG = '/^@(var|param|return|throws|extends|implements|template[\w-]*|phpstan-[\w-]+|psalm-[\w-]+|deprecated|method|property[\w-]*|mixin|use)\b/';
+
+function lineCount(string $text): int
+{
+    return substr_count(rtrim($text, "\n"), "\n") + 1;
+}
+
+function isDirective(string $comment): bool
+{
+    return 1 === preg_match(DIRECTIVE, $comment);
+}
+
+function typeEnd(string $line, int $offset): int
+{
+    $depth = 0;
+    for ($i = $offset, $length = strlen($line); $i < $length; ++$i) {
+        $character = $line[$i];
+        if (str_contains('<{([', $character)) {
+            ++$depth;
+        } elseif (str_contains('>})]', $character)) {
+            --$depth;
+        } elseif (0 === $depth && ctype_space($character) && ':' !== $line[$i - 1]) {
+            return $i;
+        }
+    }
+
+    return strlen($line);
+}
+
+function hasDescription(string $tagLine): bool
+{
+    if (1 !== preg_match('/^@([\w-]+)\s*/', $tagLine, $match)) {
+        return false;
+    }
+    $tag = $match[1];
+    if (str_starts_with($tag, 'template') || str_starts_with($tag, 'property') || in_array($tag, ['deprecated', 'method', 'phpstan-require-extends', 'phpstan-require-implements'], true)) {
+        return false;
+    }
+    $rest = ltrim(substr($tagLine, typeEnd($tagLine, strlen($match[0]))));
+    if (in_array($tag, ['param', 'var', 'phpstan-param', 'phpstan-var'], true)) {
+        $rest = ltrim((string) preg_replace('/^&?(\.\.\.)?\$\w+/', '', $rest));
+    }
+
+    return '' !== $rest;
+}
+
+function docCommentLines(string $comment): int
+{
+    $count = 0;
+    $inTag = false;
+    foreach (explode("\n", $comment) as $line) {
+        $text = trim((string) preg_replace('#^\s*(/\*\*|\*/|\*)?#', '', $line));
+        $text = trim((string) preg_replace('#\*/$#', '', $text));
+        if ('' === $text) {
+            $inTag = false;
+
+            continue;
+        }
+        if (str_starts_with($text, '@')) {
+            $inTag = 1 === preg_match(DOC_TAG, $text);
+            if ($inTag && hasDescription($text)) {
+                ++$count;
+            }
+            if (!$inTag) {
+                ++$count;
+            }
+
+            continue;
+        }
+        if (!$inTag) {
+            ++$count;
+        }
+    }
+
+    return $count;
+}
+
+function phpCommentLines(string $source): int
+{
+    $count = 0;
+    foreach (PhpToken::tokenize($source) as $token) {
+        if ($token->is(T_DOC_COMMENT)) {
+            $count += docCommentLines($token->text);
+        } elseif ($token->is(T_COMMENT) && !isDirective($token->text)) {
+            $count += lineCount($token->text);
+        }
+    }
+
+    return $count;
+}
+
+function cStyleCommentLines(string $source, bool $lineComments, string $quotes): int
+{
+    $count = 0;
+    $length = strlen($source);
+    for ($i = 0; $i < $length; ++$i) {
+        $character = $source[$i];
+        if (str_contains($quotes, $character)) {
+            for (++$i; $i < $length && $source[$i] !== $character; ++$i) {
+                if ('\\' === $source[$i]) {
+                    ++$i;
+                }
+            }
+
+            continue;
+        }
+        if (str_starts_with(substr($source, $i, 2), '/*')) {
+            $end = strpos($source, '*/', $i + 2);
+            $end = false === $end ? $length : $end + 2;
+            $comment = substr($source, $i, $end - $i);
+            $count += isDirective($comment) ? 0 : lineCount($comment);
+            $i = $end - 1;
+
+            continue;
+        }
+        if ($lineComments && str_starts_with(substr($source, $i, 2), '//') && (0 === $i || ':' !== $source[$i - 1])) {
+            $end = strpos($source, "\n", $i);
+            $end = false === $end ? $length : $end;
+            $count += isDirective(substr($source, $i, $end - $i)) ? 0 : 1;
+            $i = $end;
+        }
+    }
+
+    return $count;
+}
+
+function patternCommentLines(string $source, string $pattern): int
+{
+    preg_match_all($pattern, $source, $matches);
+
+    return array_sum(array_map(static fn (string $comment): int => isDirective($comment) ? 0 : lineCount($comment), $matches[0]));
+}
+
+function hashCommentLines(string $source): int
+{
+    $count = 0;
+    foreach (explode("\n", $source) as $line) {
+        $quote = null;
+        $length = strlen($line);
+        for ($i = 0; $i < $length; ++$i) {
+            $character = $line[$i];
+            if (null !== $quote) {
+                $quote = $character === $quote ? null : $quote;
+            } elseif ('"' === $character || "'" === $character) {
+                $quote = $character;
+            } elseif ('#' === $character && (0 === $i || ctype_space($line[$i - 1]))) {
+                $count += isDirective(substr($line, $i)) ? 0 : 1;
+
+                break;
+            }
+        }
+    }
+
+    return $count;
+}
+
+function commentLines(string $path, string $source): int
+{
+    return match (true) {
+        str_ends_with($path, '.php') => phpCommentLines($source),
+        str_ends_with($path, '.twig') => patternCommentLines($source, '/\{#.*?#\}/s'),
+        str_ends_with($path, '.js') => cStyleCommentLines($source, true, '\'"`'),
+        str_ends_with($path, '.css') => cStyleCommentLines($source, false, '\'"'),
+        1 === preg_match('/\.xml(\.dist)?$/', $path) => patternCommentLines($source, '/<!--.*?-->/s'),
+        default => hashCommentLines($source),
+    };
+}
+
+$arguments = array_slice($argv, 1);
+$update = in_array('--update', $arguments, true);
+$paths = array_values(array_diff($arguments, ['--update']));
+$root = rtrim($paths[0] ?? dirname(__DIR__), '/');
+
+exec('git -C '.escapeshellarg($root).' ls-files --cached --others --exclude-standard', $files, $status);
+if (0 !== $status) {
+    fwrite(\STDERR, "git ls-files a échoué dans $root\n");
+    exit(2);
+}
+
+$baselinePath = $root.'/'.BASELINE;
+$baseline = [];
+if (is_file($baselinePath)) {
+    $decoded = json_decode((string) file_get_contents($baselinePath), true, flags: \JSON_THROW_ON_ERROR);
+    $baseline = is_array($decoded) ? array_map(intval(...), $decoded) : [];
+}
+
+$counts = [];
+foreach ($files as $file) {
+    if (1 !== preg_match(CHECKED, $file) || 1 === preg_match(EXCLUDED, $file) || !is_file($root.'/'.$file)) {
+        continue;
+    }
+    $lines = commentLines($file, (string) file_get_contents($root.'/'.$file));
+    if ($lines > 0) {
+        $counts[$file] = $lines;
+    }
+}
+
+$errors = [];
+$lowered = [];
+foreach ($counts as $file => $lines) {
+    $allowed = $baseline[$file] ?? 0;
+    if ($lines > $allowed) {
+        $errors[] = sprintf('%s : %d %s de commentaire, %d %s par %s', $file, $lines, $lines > 1 ? 'lignes' : 'ligne', $allowed, $allowed > 1 ? 'permises' : 'permise', BASELINE);
+    } elseif ($lines < $allowed) {
+        $lowered[] = $file;
+    }
+}
+foreach (array_diff_key($baseline, $counts) as $file => $allowed) {
+    $lowered[] = $file;
+}
+
+if ($update) {
+    if ([] !== $errors && is_file($baselinePath)) {
+        echo implode("\n", $errors), "\n\nLa base ne monte pas : retirer ces commentaires.\n";
+        exit(1);
+    }
+    ksort($counts);
+    file_put_contents($baselinePath, json_encode($counts, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR)."\n");
+    exit(0);
+}
+
+if ([] !== $lowered) {
+    sort($lowered);
+    $errors[] = sprintf("Moins de commentaires que la base dans %s : lancer bin/check-comments --update pour l'abaisser.", implode(', ', $lowered));
+}
+
+if ([] !== $errors) {
+    echo implode("\n", $errors), "\n";
+    exit(1);
+}

@@ -67,7 +67,6 @@ final class SessionTest extends WebTestCase
         $rememberMe = $this->client->getCookieJar()->get('REMEMBERME');
         self::assertInstanceOf(BrowserCookie::class, $rememberMe);
 
-        // Le cookie seul, sans session, rouvre l'espace avant le changement.
         $other = $this->otherBrowser();
         $other->getCookieJar()->set($rememberMe);
         $other->request('GET', '/account');
@@ -93,10 +92,6 @@ final class SessionTest extends WebTestCase
         self::assertResponseRedirects('/account', 303);
     }
 
-    /**
-     * Un second navigateur sur le même noyau, avec ses propres cookies,
-     * devenu le client courant des gestes et des assertions.
-     */
     private function otherBrowser(): KernelBrowser
     {
         $browser = new KernelBrowser($this->client->getKernel());

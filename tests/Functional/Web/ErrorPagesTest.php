@@ -12,11 +12,6 @@ use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Zenstruck\Foundry\Attribute\ResetDatabase;
 
-/**
- * Pages d'erreur de la prod : un noyau sans debug, comme en prod, rend les
- * templates de `templates/bundles/TwigBundle/Exception/` au lieu de la page
- * de debug.
- */
 #[ResetDatabase]
 final class ErrorPagesTest extends WebTestCase
 {
@@ -50,7 +45,6 @@ final class ErrorPagesTest extends WebTestCase
         $dispatcher = self::getContainer()->get('event_dispatcher');
         self::assertInstanceOf(EventDispatcherInterface::class, $dispatcher);
         $dispatcher->addListener(KernelEvents::REQUEST, static function (RequestEvent $event): void {
-            // La page d'erreur est rendue par une sous-requête, qui ne doit pas échouer à son tour.
             if ($event->isMainRequest()) {
                 throw new \RuntimeException('Détail interne à ne pas divulguer');
             }

@@ -34,8 +34,6 @@ final class GtfsImportCommandTest extends KernelTestCase
     private TestHandler $logs;
 
     /**
-     * URL des pings envoyés.
-     *
      * @var list<string>
      */
     private array $pings = [];
@@ -138,10 +136,6 @@ final class GtfsImportCommandTest extends KernelTestCase
         self::assertSame([], $this->pings);
     }
 
-    /**
-     * Commande branchée sur un serveur de flux simulé : $feed répond à
-     * l'archive, $ping au ping (200 par défaut).
-     */
     private function command(MockResponse $feed, ?MockResponse $ping = null, string $pingUrl = self::PING_URL): CommandTester
     {
         $httpClient = new MockHttpClient(function (string $method, string $url) use ($feed, $ping): MockResponse {

@@ -16,18 +16,6 @@ use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientExcep
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
 
-/**
- * Importe le référentiel statique : télécharge l'archive GTFS, la lit, puis
- * synchronise lignes, quais et trajets dans une transaction unique.
- *
- * Lignes et quais sont mis à jour sur leurs identifiants GTFS et désactivés
- * (jamais supprimés) quand ils disparaissent, pour préserver les
- * configurations d'affichage. Les trajets, que rien ne référence, sont
- * remplacés intégralement.
- *
- * L'import conditionnel envoie l'ETag et le Last-Modified du dernier import
- * réussi de la même URL, et s'arrête sur un 304 : le fichier n'a pas changé.
- */
 final readonly class StaticReferenceImporter
 {
     private const int TRIP_BATCH_SIZE = 500;
@@ -46,12 +34,8 @@ final readonly class StaticReferenceImporter
     }
 
     /**
-     * @param bool $onlyIfChanged sauter l'import si le serveur répond que le fichier n'a pas changé
-     *
-     * @return GtfsImportSummary|null null quand l'import est sauté
-     *
-     * @throws InvalidGtfsFeedException     archive illisible ou incomplète
-     * @throws HttpClientExceptionInterface téléchargement impossible, ou réponse 4xx/5xx
+     * @throws InvalidGtfsFeedException
+     * @throws HttpClientExceptionInterface
      */
     public function import(bool $onlyIfChanged = false): ?GtfsImportSummary
     {
@@ -60,8 +44,6 @@ final readonly class StaticReferenceImporter
             'headers' => $sent->toConditionalHeaders(),
         ]);
 
-        // Un 304 ne vaut « inchangé » qu'en réponse à une requête conditionnelle ;
-        // sinon, getContent() le signale comme une erreur HTTP.
         if (304 === $response->getStatusCode() && !$sent->isEmpty()) {
             return null;
         }
@@ -85,7 +67,6 @@ final readonly class StaticReferenceImporter
 
             $this->entityManager->flush();
 
-            // En dernier : vide l'unit of work par lots, tout le reste doit déjà être flushé.
             $this->replaceTrips($feed->trips);
 
             $this->entityManager->commit();
@@ -94,7 +75,6 @@ final readonly class StaticReferenceImporter
             throw $throwable;
         }
 
-        // Après le commit : un import raté ne fait pas passer le fichier pour importé.
         $this->rememberValidators(FeedValidators::fromResponse($response));
 
         return $routeSummary
@@ -112,7 +92,6 @@ final readonly class StaticReferenceImporter
     private function rememberValidators(FeedValidators $validators): void
     {
         if ($validators->isEmpty()) {
-            // Sans quoi des validateurs périmés repartiraient vers un serveur qui n'en envoie plus.
             $this->cache->deleteItem($this->validatorsKey());
             $this->logger->info('GTFS import: the feed server sends neither ETag nor Last-Modified, every conditional import will download the feed.');
 
@@ -122,21 +101,13 @@ final readonly class StaticReferenceImporter
         $this->cache->save($this->cache->getItem($this->validatorsKey())->set($validators));
     }
 
-    /**
-     * Par URL : changer de flux ne réutilise pas les validateurs de l'ancien.
-     */
     private function validatorsKey(): string
     {
         return 'validators.'.hash('xxh128', $this->feedUrl);
     }
 
-    /**
-     * Écrit l'archive dans un fichier temporaire, le temps de la lire.
-     */
     private function read(ResponseInterface $response): StaticFeed
     {
-        // Contenu récupéré avant de créer le fichier temporaire, pour ne rien
-        // laisser derrière soi si le téléchargement échoue.
         $content = $response->getContent();
 
         $archivePath = $this->filesystem->tempnam(sys_get_temp_dir(), 'gtfs_', '.zip');
@@ -221,9 +192,6 @@ final readonly class StaticReferenceImporter
     }
 
     /**
-     * Associe les Route aux Quay (relation ManyToMany) et met à jour
-     * Quay::$destinationsServed. Les lignes et quais doivent déjà être flushés.
-     *
      * @param list<ParsedQuayRouteLink> $parsedQuayRouteLinks
      */
     private function linkQuaysToRoutes(array $parsedQuayRouteLinks): void
@@ -231,8 +199,6 @@ final readonly class StaticReferenceImporter
         $quayRepository = $this->entityManager->getRepository(Quay::class);
         $routeRepository = $this->entityManager->getRepository(Route::class);
 
-        // Regroupe les destinations par quai avant assignation, un quai
-        // pouvant apparaître dans plusieurs liens (un par ligne desservie).
         $destinationsByStopId = [];
         $routeIdsByStopId = [];
         foreach ($parsedQuayRouteLinks as $link) {
@@ -244,8 +210,6 @@ final readonly class StaticReferenceImporter
             $routeIdsByStopId[$link->gtfsStopId][$link->gtfsRouteId] = true;
         }
 
-        // Retire les liens et destinations que le flux courant ne contient
-        // plus (ligne qui ne dessert plus un quai, quai plus desservi).
         foreach ($quayRepository->findAll() as $quay) {
             $expectedRouteIds = $routeIdsByStopId[$quay->getGtfsStopId()] ?? [];
 
@@ -265,9 +229,6 @@ final readonly class StaticReferenceImporter
             $route = $routeRepository->findOneBy(['gtfsRouteId' => $link->gtfsRouteId]);
 
             if (null === $quay || null === $route) {
-                // Référence orpheline (trip vers un stop_id absent de
-                // stops.txt, ou route_id absent de routes.txt) : on
-                // l'ignore plutôt que de faire échouer tout l'import.
                 continue;
             }
 
@@ -276,15 +237,11 @@ final readonly class StaticReferenceImporter
 
         foreach ($destinationsByStopId as $gtfsStopId => $destinations) {
             $quay = $quayRepository->findOneBy(['gtfsStopId' => $gtfsStopId]);
-            // Quai desservi uniquement par des trajets sans destination : aucune à proposer.
             $quay?->setDestinationsServed([] !== $destinations ? array_map(strval(...), array_keys($destinations)) : null);
         }
     }
 
     /**
-     * Désactive (sans supprimer) les Route/Quay absents du dernier
-     * import, pour préserver les DisplayConfiguration existantes.
-     *
      * @param string[] $seenGtfsRouteIds
      * @param string[] $seenGtfsStopIds
      */
@@ -324,10 +281,6 @@ final readonly class StaticReferenceImporter
     }
 
     /**
-     * Remplace tous les Trip par ceux du flux courant. Insertion par lots
-     * (trips.txt peut compter des dizaines de milliers de lignes), avec des
-     * références vers les Route pour survivre au clear().
-     *
      * @param list<ParsedTrip> $parsedTrips
      */
     private function replaceTrips(array $parsedTrips): void
@@ -347,7 +300,6 @@ final readonly class StaticReferenceImporter
             $routeId = $routeIdByGtfsRouteId[$parsedTrip->gtfsRouteId] ?? null;
 
             if (null === $routeId) {
-                // Trajet vers un route_id absent de routes.txt : ignoré.
                 continue;
             }
 

@@ -3,10 +3,6 @@ import { Controller } from '@hotwired/stimulus';
 
 const DELAY = 5000;
 
-/*
- * Badge « En direct » de la vitrine : le bus approche d'une minute, une seule
- * fois, 5 s après que le bloc est apparu à l'écran.
- */
 export default class extends Controller {
     static targets = ['text'];
 

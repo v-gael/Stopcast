@@ -11,15 +11,6 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
 
-/**
- * Liste des comptes supprimés, une ligne JSON par suppression, rejouée après
- * la restauration d'une sauvegarde pour que ces comptes ne reviennent pas.
- *
- * Le fichier vit hors de la base, que la restauration écraserait. Une ligne
- * ne porte que l'identifiant et la date de création du compte (pas d'email) :
- * la date évite de supprimer un compte créé plus tard sous le même
- * identifiant, la séquence étant revenue à l'état de la sauvegarde.
- */
 final readonly class DeletionJournal
 {
     public function __construct(
@@ -31,10 +22,6 @@ final readonly class DeletionJournal
     ) {
     }
 
-    /**
-     * Le verrou exclusif sérialise l'ajout avec les autres ajouts et avec la
-     * purge, dans app comme dans worker, qui partagent le fichier.
-     */
     public function record(User $user): void
     {
         $id = $user->getId() ?? throw new \LogicException('Only a persisted account can be recorded.');
@@ -47,8 +34,6 @@ final readonly class DeletionJournal
     }
 
     /**
-     * Un journal absent (aucune suppression encore) est vide.
-     *
      * @return list<DeletionJournalEntry>
      *
      * @throws UnreadableDeletionJournalException
@@ -63,14 +48,6 @@ final readonly class DeletionJournal
         return $entries;
     }
 
-    /**
-     * Retire les suppressions plus anciennes que la date donnée et renvoie leur
-     * nombre. Une ligne illisible est gardée : elle se corrige à la main.
-     *
-     * Le fichier est réécrit sur place, sous le même verrou que les ajouts.
-     * Un fichier temporaire renommé ensuite laisserait un ajout concurrent
-     * écrire dans l'ancien fichier, perdu au renommage.
-     */
     public function purgeBefore(\DateTimeImmutable $threshold): int
     {
         if (!is_file($this->path)) {
@@ -125,8 +102,6 @@ final readonly class DeletionJournal
     }
 
     /**
-     * Sous verrou partagé : une purge en cours finit sa réécriture avant.
-     *
      * @return list<string>
      */
     private function readLines(): array
@@ -159,7 +134,6 @@ final readonly class DeletionJournal
      */
     private function splitLines(string $content): array
     {
-        // Le fichier finit par un saut de ligne : la dernière ligne est vide.
         $lines = explode("\n", $content);
         if ('' === end($lines)) {
             array_pop($lines);

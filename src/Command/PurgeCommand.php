@@ -14,11 +14,6 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Scheduler\Attribute\AsCronTask;
 
-/**
- * Lancée chaque nuit par le worker, entre l'import GTFS (3 h) et la
- * sauvegarde (3 h 30). Chaque réussite et chaque échec sont signalés à
- * Healthchecks.io.
- */
 #[AsCommand(
     name: 'app:purge',
     description: 'Supprime les données arrivées au bout de leur durée de conservation',

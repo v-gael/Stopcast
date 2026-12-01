@@ -32,7 +32,6 @@ final class AccountDeleterTest extends KernelTestCase
 
     protected function setUp(): void
     {
-        // Sans argument, l'horloge simulée serait en UTC et non dans le fuseau de PHP.
         self::mockTime(new \DateTimeImmutable('2026-11-05 10:00:00'));
         $this->clearDeletionJournal();
     }
@@ -66,7 +65,6 @@ final class AccountDeleterTest extends KernelTestCase
     public function testAnAccountIsNotDeletedWhenTheJournalCannotBeWritten(): void
     {
         $user = UserFactory::createOne(['email' => 'lea@example.com']);
-        // Le dossier du journal est un fichier : l'écriture échoue.
         $blocker = (string) tempnam(sys_get_temp_dir(), 'journal');
         $deleter = new AccountDeleter(
             $this->service(EntityManagerInterface::class),
