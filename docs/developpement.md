@@ -142,7 +142,7 @@ En cas de doute, vérifier ces logs (une ligne `Done in …` par recompilation) 
 
 L'image de prod compile la CSS minifiée (`tailwind:build --minify`) puis les assets (`asset-map:compile`) au build : aucun watcher en prod.
 
-Les tests (CI GitHub, `make ci-run`) ne compilent pas la CSS. En environnement `test`, le bundle sert alors `app.css` brut, et AssetMapper passe en `missing_import_mode: warn` pour que l'`@import "tailwindcss"` non résolu ne fasse pas échouer le rendu des pages. Les tests passent donc de la même façon, que la CSS soit compilée ou non.
+La CI GitHub et `make ci-run` compilent la CSS avant les tests. Seuls les tests navigateur en ont besoin : sans elle, l'`@import "tailwindcss"` brut laisse une erreur dans la console de Chrome, et ils échouent tous. En local, `make test-browser` lit donc la CSS que tient à jour le service `tailwind`. `make test` passe sans CSS compilée : en environnement `test`, le bundle sert alors `app.css` brut, et AssetMapper passe en `missing_import_mode: warn` pour que l'import non résolu ne fasse pas échouer le rendu des pages (en `strict`, chaque page renverrait une erreur 500).
 
 ## Fixtures et écran de développement
 
