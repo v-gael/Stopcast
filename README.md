@@ -53,6 +53,8 @@ Chaque décision structurante est consignée dans un ADR ([docs/adr/](docs/adr/)
 - [Page d'affichage HTML et appairage par code](docs/adr/0008-affichage-html-et-appairage.md) : Stopcast fait la mise en page ; l'écran l'ouvre dans un navigateur en kiosque et s'authentifie par un cookie obtenu en saisissant un code, comme une télévision (RFC 8628). Elle remplace l'API JSON et le client Python.
 - [Migrations expand/contract](docs/adr/0009-migrations-expand-contract.md) : une migration ne fait qu'ajouter, une suppression attend la release suivante, pour que l'ancien code tourne sur le nouveau schéma pendant un déploiement ou après un retour arrière.
 - [Supervision par Grafana Cloud](docs/adr/0010-supervision-grafana-cloud.md) : offre gratuite en UE, un seul agent Alloy pour tout le serveur, en sortie seulement ; métriques seulement, les logs restent sur le serveur ; UptimeRobot, Healthchecks.io et Sentry gardés.
+- [CSP stricte à nonces](docs/adr/0011-csp-stricte-a-nonces.md) : politique bloquante sans `'unsafe-inline'` ; ni attribut `style` ni CSS importée en JavaScript.
+- [Code sans commentaires](docs/adr/0012-code-sans-commentaires.md) : le code, les tests, les ADR, la doc et l'historique Git disent ce que disaient les commentaires ; `bin/check-comments` empêche d'en ajouter.
 
 Et dans la stack :
 
