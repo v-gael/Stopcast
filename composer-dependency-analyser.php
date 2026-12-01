@@ -17,7 +17,6 @@ $config->ignoreErrorsOnPaths([
     __DIR__.'/config/bundles.php',
     __DIR__.'/src/DataFixtures',
     __DIR__.'/src/Factory',
-    __DIR__.'/src/Story',
 ], [ErrorType::DEV_DEPENDENCY_IN_PROD]);
 
 $config->ignoreErrorsOnPackages([
