@@ -23,19 +23,12 @@ use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpClient\MockHttpClient;
 
-/**
- * Ce que la page d'affichage d'un dispositif montre, sur les passages réels,
- * lus dans un index des passages gardé en mémoire, et sur les passages
- * d'exemple, à une heure fixée.
- */
 final class DisplayPageTest extends TestCase
 {
     private const string NOW = '2026-11-24 08:00:00';
 
-    /** Lignes des passages d'exemple (SamplePassages), dans l'ordre. */
     private const array SAMPLE_ROUTES = ['1', '12', 'A', '5', 'N2'];
 
-    /** Âge maximal du flux, en secondes (GTFS_REALTIME_MAX_AGE). */
     private const int MAX_AGE = 300;
 
     private MockClock $clock;
@@ -254,7 +247,6 @@ final class DisplayPageTest extends TestCase
     {
         $device = $this->device();
         $this->configure($device, 'S1', label: 'Gare');
-        // Annoncé il y a 3 min 30 s : en retard, mais encore attendu.
         $this->index(['S1' => [$this->passage('1', -4), $this->passage('2', 3)]]);
 
         $passages = $this->displayPage()->forDevice($device)->screens[0]->passages;
@@ -267,7 +259,6 @@ final class DisplayPageTest extends TestCase
     {
         $device = $this->device();
         $this->configure($device, 'S1', label: 'Gare');
-        // Annoncé il y a 5 min 30 s, plus que le délai de grâce de 5 min.
         $this->index(['S1' => [$this->passage('1', -6), $this->passage('2', 3)]]);
 
         self::assertSame(['2'], $this->routes($this->displayPage()->forDevice($device)->screens[0]));
@@ -317,9 +308,6 @@ final class DisplayPageTest extends TestCase
         self::assertTrue($state->feedUnavailable);
     }
 
-    /**
-     * @param int $passagesReadPerQuay limite du lecteur de l'index, celle d'un écran par défaut
-     */
     private function displayPage(int $passagesReadPerQuay = DisplayPage::PASSAGES_PER_SCREEN): DisplayPage
     {
         $feed = new TripUpdatesFeed(new MockHttpClient(), $this->clock, 'https://gtfs-rt.test/trip-updates', self::MAX_AGE);
@@ -348,8 +336,6 @@ final class DisplayPageTest extends TestCase
     }
 
     /**
-     * Enregistre l'index d'un flux publié il y a $ageSeconds secondes.
-     *
      * @param array<string, list<NextPassage>> $passagesByStopId
      */
     private function index(array $passagesByStopId, int $ageSeconds = 0): void
@@ -359,17 +345,13 @@ final class DisplayPageTest extends TestCase
     }
 
     /**
-     * @return list<NextPassage> lignes « 1 » à « $count », une minute d'écart
+     * @return list<NextPassage>
      */
     private function passages(int $count): array
     {
         return array_map(fn (int $i): NextPassage => $this->passage((string) $i, $i), range(1, $count));
     }
 
-    /**
-     * Passage de la ligne $route dans $minutes minutes (et une demi-minute,
-     * pour que l'arrondi à la minute inférieure tombe sur $minutes).
-     */
     private function passage(string $route, int $minutes): NextPassage
     {
         return new NextPassage($route, 'E2001A', 'FFFFFF', 'GARE CENTRALE', $this->clock->now()->modify(\sprintf('+%d seconds', $minutes * 60 + 30)));

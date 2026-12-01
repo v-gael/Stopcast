@@ -17,16 +17,8 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
-/**
- * Gestes communs aux tests fonctionnels de l'espace web, joués avec le
- * dernier client créé par la classe de test.
- */
 trait WebTestTrait
 {
-    /**
-     * Connexion depuis le panneau de l'en-tête de la vitrine, avec le jeton Turnstile
-     * que le widget y aurait ajouté.
-     */
     private function logIn(string $email, string $password, bool $rememberMe = false, string $turnstileToken = TurnstileSiteverifyMock::VALID_TOKEN): void
     {
         $crawler = $this->browser()->request('GET', '/');
@@ -44,9 +36,6 @@ trait WebTestTrait
         $this->submitWithTurnstile($form, $turnstileToken);
     }
 
-    /**
-     * Demande d'un lien de réinitialisation depuis « mot de passe oublié ».
-     */
     private function requestPasswordReset(string $email, string $turnstileToken = TurnstileSiteverifyMock::VALID_TOKEN): void
     {
         $crawler = $this->browser()->request('GET', '/reset-password');
@@ -57,9 +46,6 @@ trait WebTestTrait
         ]), $turnstileToken);
     }
 
-    /**
-     * Demande d'accès d'un visiteur, depuis sa page.
-     */
     private function requestAccess(string $email, string $message = '', string $turnstileToken = TurnstileSiteverifyMock::VALID_TOKEN): void
     {
         $crawler = $this->browser()->request('GET', '/demande-acces');
@@ -71,28 +57,17 @@ trait WebTestTrait
         ]), $turnstileToken);
     }
 
-    /**
-     * Envoi d'un formulaire protégé par Turnstile. Le champ
-     * cf-turnstile-response est ajouté par le JavaScript du widget : absent
-     * du HTML, il est ajouté ici aux valeurs du formulaire.
-     */
     private function submitWithTurnstile(Form $form, string $turnstileToken = TurnstileSiteverifyMock::VALID_TOKEN): void
     {
         $this->browser()->request($form->getMethod(), $form->getUri(), [...$form->getPhpValues(), TurnstileVerifier::RESPONSE_FIELD => $turnstileToken]);
     }
 
-    /**
-     * Déconnexion depuis le bouton de la navigation de l'espace.
-     */
     private function logOut(): void
     {
         $crawler = $this->browser()->request('GET', '/account');
         $this->browser()->submit($crawler->filter('header nav')->selectButton('Se déconnecter')->form());
     }
 
-    /**
-     * Liens du pied de page commun (pages légales et sources des données).
-     */
     private function footerNav(Crawler $crawler): Crawler
     {
         $nav = $crawler->filter('footer nav[aria-label="Informations légales"]');
@@ -101,9 +76,6 @@ trait WebTestTrait
         return $nav;
     }
 
-    /**
-     * Ligne d'un compte dans la liste des comptes.
-     */
     private function accountRow(Crawler $crawler, string $email): Crawler
     {
         $row = $crawler->filter('main tbody tr')->reduce(static fn (Crawler $row): bool => str_starts_with(trim($row->filter('td')->text()), $email));
@@ -113,9 +85,6 @@ trait WebTestTrait
     }
 
     /**
-     * Lignes de la section « Demandes d'accès » de la liste des comptes :
-     * email, message, date.
-     *
      * @return list<list<string>>
      */
     private function accessRequestRows(Crawler $crawler): array
@@ -125,9 +94,6 @@ trait WebTestTrait
         );
     }
 
-    /**
-     * Demande de changement d'email depuis « Mon compte », connecté.
-     */
     private function requestEmailChange(string $email, string $password = UserFactory::DEFAULT_PASSWORD): void
     {
         $this->browser()->request('GET', '/account/email');
@@ -137,9 +103,6 @@ trait WebTestTrait
         ]);
     }
 
-    /**
-     * Dernier email envoyé par la dernière requête.
-     */
     private function lastEmail(): Email
     {
         $email = self::getMailerMessage();
@@ -148,10 +111,6 @@ trait WebTestTrait
         return $email;
     }
 
-    /**
-     * Jeton du lien de l'email envoyé par la dernière requête : le premier
-     * groupe capturé par le motif dans la version texte.
-     */
     private function tokenFromEmail(string $pattern): string
     {
         if (1 !== preg_match($pattern, (string) $this->lastEmail()->getTextBody(), $matches)) {
@@ -161,10 +120,6 @@ trait WebTestTrait
         return $matches[1];
     }
 
-    /**
-     * Jeton CSRF valide dans la session du client, comme le porterait un
-     * formulaire forgé : utile quand aucune page ne l'affiche.
-     */
     private function csrfToken(string $tokenId): string
     {
         $session = $this->browser()->getRequest()->getSession();
@@ -185,9 +140,6 @@ trait WebTestTrait
         return $token;
     }
 
-    /**
-     * Le compte relu en base, après les écritures des requêtes.
-     */
     private function storedUser(string $email): User
     {
         $entityManager = self::getContainer()->get(EntityManagerInterface::class);

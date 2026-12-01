@@ -7,11 +7,6 @@ namespace App\Tests\Unit\Display;
 use App\Display\DisplayPage;
 use PHPUnit\Framework\TestCase;
 
-/**
- * La grille des passages d'un écran (display.css) a une ligne par passage
- * d'un écran : la CSP refuse les attributs style, le gabarit ne peut donc pas
- * la régler lui-même.
- */
 final class DisplayGridTest extends TestCase
 {
     private const string STYLESHEET = __DIR__.'/../../../assets/styles/display.css';

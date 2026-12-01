@@ -7,11 +7,6 @@ namespace App\Logging;
 use Monolog\LogRecord;
 use Monolog\Processor\ProcessorInterface;
 
-/**
- * Masque IP et emails dans le message, le contexte et les données ajoutées de
- * chaque log, sur tous les canaux. L'exception du contexte reste intacte pour
- * Sentry : son message est masqué par MaskingJsonFormatter et SentryEventScrubber.
- */
 final readonly class PersonalDataMaskingProcessor implements ProcessorInterface
 {
     public function __construct(

@@ -17,10 +17,6 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Mime\Address;
 use Zenstruck\Foundry\Attribute\ResetDatabase;
 
-/**
- * Demandes d'accès dans la liste des comptes : l'administrateur invite ou
- * supprime chacune.
- */
 #[ResetDatabase]
 final class AdminAccessRequestsTest extends WebTestCase
 {
@@ -135,7 +131,6 @@ final class AdminAccessRequestsTest extends WebTestCase
 
         $this->client->request('POST', \sprintf('/admin/users/access-requests/%d/%s', $accessRequest->getId(), $action), ['_token' => 'invalide']);
 
-        // Jeton CSRF invalide : Security renvoie vers la connexion.
         self::assertResponseRedirects('http://localhost/');
         self::assertQueuedEmailCount(0);
         self::assertInstanceOf(AccessRequest::class, $this->entityManager()->find(AccessRequest::class, $accessRequest->getId()));

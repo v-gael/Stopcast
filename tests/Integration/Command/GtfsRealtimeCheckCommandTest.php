@@ -99,7 +99,7 @@ final class GtfsRealtimeCheckCommandTest extends KernelTestCase
     }
 
     /**
-     * @param list<int> $minutes départs du trajet, en minutes depuis l'heure fixée, chacun à un quai différent
+     * @param list<int> $minutes
      */
     private function tripUpdate(string $tripId, array $minutes): FeedEntity
     {
@@ -114,10 +114,6 @@ final class GtfsRealtimeCheckCommandTest extends KernelTestCase
             )));
     }
 
-    /**
-     * La commande telle que la console la lance, sur un flux et une horloge
-     * simulés ; le seuil de péremption est celui de .env (300 s).
-     */
     private function command(MockResponse $response): CommandTester
     {
         $kernel = self::bootKernel();

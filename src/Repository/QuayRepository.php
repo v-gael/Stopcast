@@ -24,12 +24,9 @@ class QuayRepository extends ServiceEntityRepository
     }
 
     /**
-     * Les stop_id connus parmi ceux demandés, quais obsolètes compris, en une
-     * seule requête. La comparaison est exacte, casse comprise.
-     *
      * @param string[] $gtfsStopIds
      *
-     * @return array<string, true> indexé par stop_id
+     * @return array<string, true>
      */
     public function findKnownGtfsStopIds(array $gtfsStopIds): array
     {
@@ -71,8 +68,6 @@ class QuayRepository extends ServiceEntityRepository
     }
 
     /**
-     * Quais actifs desservis par le plus de lignes, départagés par stop_id.
-     *
      * @param string[] $excludedGtfsStopIds
      *
      * @return Quay[]

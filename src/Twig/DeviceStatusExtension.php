@@ -10,10 +10,6 @@ use App\Enum\DeviceStatus;
 use Symfony\Component\Clock\ClockInterface;
 use Twig\Attribute\AsTwigFunction;
 
-/**
- * État résumé d'un dispositif dans l'espace web, à l'heure de l'horloge de
- * l'application.
- */
 final readonly class DeviceStatusExtension
 {
     public function __construct(
@@ -22,10 +18,6 @@ final readonly class DeviceStatusExtension
     ) {
     }
 
-    /**
-     * L'état du dispositif, ou « Appairage en cours » si un code vient d'être
-     * saisi pour un dispositif actif.
-     */
     #[AsTwigFunction('device_status')]
     public function deviceStatus(Device $device): DeviceStatus
     {
@@ -34,10 +26,6 @@ final readonly class DeviceStatusExtension
         return DeviceStatus::Disabled !== $status && $this->screenPairing->isAwaitingScreen($device) ? DeviceStatus::Pairing : $status;
     }
 
-    /**
-     * L'état va changer dans les secondes qui viennent : un code vient d'être
-     * saisi, ou l'écran tout juste appairé ne s'est pas encore connecté.
-     */
     #[AsTwigFunction('device_status_settling')]
     public function deviceStatusSettling(Device $device): bool
     {

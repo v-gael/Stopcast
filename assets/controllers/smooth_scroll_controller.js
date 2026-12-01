@@ -1,11 +1,6 @@
 /* stimulusFetch: 'lazy' */
 import { Controller } from '@hotwired/stimulus';
 
-/*
- * Lien vers une section de la page : défilement doux, sauf si le système
- * demande de réduire les mouvements. L'adresse prend l'ancre, comme un lien
- * ordinaire.
- */
 export default class extends Controller {
     go(event) {
         const target = document.getElementById(this.element.hash.slice(1));

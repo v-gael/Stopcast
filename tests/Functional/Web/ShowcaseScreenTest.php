@@ -8,10 +8,6 @@ use App\Tests\Support\MockClockTrait;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 
-/**
- * Écran de la vitrine : la vraie page d'affichage sur le jeu de démo, figée à
- * 8 h 50, que la page d'accueil montre dans ses cadres.
- */
 final class ShowcaseScreenTest extends WebTestCase
 {
     use MockClockTrait;
@@ -48,7 +44,6 @@ final class ShowcaseScreenTest extends WebTestCase
         self::assertCount(0, $screens->eq(2)->filter('[data-display-target="passage"]'));
         self::assertNull($screens->eq(2)->filter('[data-display-target="noPassage"]')->attr('hidden'));
 
-        // Le contrôleur de l'écran garde l'heure figée et ne relit rien.
         $display = $crawler->filter('[data-controller~="display"]');
         self::assertSame((string) new \DateTimeImmutable('2026-11-17 08:50:00')->getTimestamp(), $display->attr('data-display-now-value'));
         self::assertNull($display->attr('data-display-url-value'));
@@ -65,11 +60,6 @@ final class ShowcaseScreenTest extends WebTestCase
         self::assertStringContainsString("frame-ancestors 'self'", (string) $client->getResponse()->headers->get('Content-Security-Policy'));
     }
 
-    /**
-     * « fixe » montre le premier écran sans tourner ; « pilote » attend les
-     * commandes de la page d'accueil, écran allumé et vide, avec l'écran
-     * d'appairage prêt.
-     */
     public function testModesSetTheStartingState(): void
     {
         $client = self::createClient();
@@ -85,11 +75,6 @@ final class ShowcaseScreenTest extends WebTestCase
         self::assertCount(1, $crawler->filter('[data-panel="pairing"] .pairing__qr svg'));
     }
 
-    /**
-     * Le dispositif « Maison » du parcours n'a que les deux quais que le
-     * visiteur y ajoute : l'écran piloté, une fois appairé, et sa carte
-     * « maison » dans la liste des dispositifs ne tournent que sur eux.
-     */
     public function testWalkthroughDeviceShowsOnlyTheTwoQuaysAddedToIt(): void
     {
         $client = self::createClient();
@@ -115,7 +100,7 @@ final class ShowcaseScreenTest extends WebTestCase
     }
 
     /**
-     * @return list<array{string, string, string, string}> ligne, couleur, délai, destination
+     * @return list<array{string, string, string, string}>
      */
     private function passages(Crawler $screen): array
     {

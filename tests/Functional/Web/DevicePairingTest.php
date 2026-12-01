@@ -15,10 +15,6 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\MockClock;
 use Zenstruck\Foundry\Attribute\ResetDatabase;
 
-/**
- * Appairage d'un écran vu par le propriétaire : l'état de l'écran sur la
- * fiche du dispositif, la saisie du code et la dissociation.
- */
 #[ResetDatabase]
 final class DevicePairingTest extends WebTestCase
 {
@@ -40,8 +36,6 @@ final class DevicePairingTest extends WebTestCase
     protected function setUp(): void
     {
         $this->client = self::createClient(server: ['HTTPS' => 'on']);
-        // Le compteur d'essais et les demandes d'appairage doivent survivre
-        // d'une requête à l'autre.
         $this->client->disableReboot();
 
         $this->clock = $this->mockClock('2026-11-16 15:00:00');
@@ -89,9 +83,6 @@ final class DevicePairingTest extends WebTestCase
         self::assertSelectorTextContains('main', "L'écran est un téléphone ou une tablette ? Scannez ce QR code avec lui.");
     }
 
-    /**
-     * Le JavaScript ne le montre que si le navigateur permet la copie.
-     */
     public function testCopyButtonStartsHidden(): void
     {
         $this->client->request('GET', $this->pairPath());
@@ -157,7 +148,6 @@ final class DevicePairingTest extends WebTestCase
             self::assertSelectorTextContains('#pair_screen', 'Ce code est inconnu ou a expiré.');
         }
 
-        // Même le bon code est refusé, et l'écran n'est pas appairé.
         $this->enterCode($code, $this->device);
 
         self::assertResponseStatusCodeSame(422);
@@ -203,7 +193,6 @@ final class DevicePairingTest extends WebTestCase
     public function testFirstContactOfTheScreenStopsTheWatch(): void
     {
         $this->pairAScreen();
-        // Un écran appairé qui interroge encore l'appairage compte comme un contact.
         $this->client->request('GET', '/display/pairing');
 
         $this->client->request('GET', $this->showPath());
@@ -245,10 +234,6 @@ final class DevicePairingTest extends WebTestCase
         self::assertSelectorNotExists(self::WATCHED_STATE);
     }
 
-    /**
-     * Un écran (le même client, sans cookie de dispositif) affiche un code, le
-     * propriétaire le saisit, et l'écran récupère son cookie.
-     */
     private function pairAScreen(): void
     {
         $this->enterCode($this->displayedCode(), $this->device);

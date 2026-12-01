@@ -12,10 +12,6 @@ class Kernel extends BaseKernel implements CompilerPassInterface
 {
     use MicroKernelTrait;
 
-    /**
-     * Le framework donne au validateur le client HTTP par défaut, sans délai
-     * maximal. Seul son client change : le reste vient de framework.validation.
-     */
     public function process(ContainerBuilder $container): void
     {
         $container->getDefinition('validator.not_compromised_password')

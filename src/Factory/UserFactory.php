@@ -11,8 +11,6 @@ use Zenstruck\Foundry\Object\Instantiator;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
- * « password » reçoit le mot de passe en clair : il est haché à l'instanciation (null : compte en attente).
- *
  * @extends PersistentObjectFactory<User>
  */
 final class UserFactory extends PersistentObjectFactory
@@ -38,9 +36,6 @@ final class UserFactory extends PersistentObjectFactory
         ];
     }
 
-    /**
-     * Compte invité qui n'a pas encore choisi son mot de passe.
-     */
     public function pending(): static
     {
         return $this->with(['password' => null]);
@@ -49,7 +44,6 @@ final class UserFactory extends PersistentObjectFactory
     protected function initialize(): static
     {
         return $this
-            // setPassword() n'accepte pas null : le mot de passe s'écrit directement.
             ->instantiateWith(Instantiator::withConstructor()->alwaysForce('password'))
             ->afterInstantiate(function (User $user): void {
                 $password = $user->getPassword();

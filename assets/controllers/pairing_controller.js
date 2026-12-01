@@ -4,17 +4,6 @@ import { Controller } from '@hotwired/stimulus';
 const POLL_INTERVAL = 5000;
 const THROTTLED_RETRY = 60000;
 
-/*
- * Écran d'appairage : fait tourner le compte à rebours du code et interroge
- * le serveur toutes les 5 s, ou dès que le code expire. La réponse porte le
- * code à afficher (le même, ou le suivant) ; 205 dit que l'écran est appairé
- * (son cookie vient d'être posé), 401 que son cookie a été refusé : la page
- * se recharge alors, sur l'affichage ou sur un nouveau code.
- *
- * Le compte à rebours est un disque blanc dont la part restante se retire
- * dans le sens des aiguilles d'une montre en partant de midi. Il part des
- * secondes restantes envoyées par le serveur, pas de l'horloge de l'écran.
- */
 export default class extends Controller {
     static targets = ['content', 'countdown'];
 
@@ -52,7 +41,6 @@ export default class extends Controller {
                 .parseFromString(await response.text(), 'text/html')
                 .querySelector('[data-pairing-target="content"]');
 
-            // Même code : rien ne change, le compte à rebours garde son élan.
             if (content && content.dataset.code !== this.contentTarget.dataset.code) {
                 this.contentTarget.replaceWith(document.adoptNode(content));
                 this.#start();
@@ -61,15 +49,11 @@ export default class extends Controller {
             if (error.name === 'AbortError') {
                 return;
             }
-            // Serveur injoignable : le code reste affiché jusqu'à l'interrogation suivante.
         }
 
         this.#schedulePoll();
     }
 
-    /*
-     * Nouveau code : son expiration est calée sur l'horloge de l'écran.
-     */
     #start() {
         const { remainingSeconds, durationSeconds } = this.contentTarget.dataset;
 
@@ -78,9 +62,6 @@ export default class extends Controller {
         this.#tick();
     }
 
-    /*
-     * Un pas à chaque image affichée, pour un camembert qui avance sans à-coups.
-     */
     #animate() {
         this.#tick();
         this.frame = requestAnimationFrame(() => this.#animate());
@@ -93,7 +74,6 @@ export default class extends Controller {
 
         const remaining = Math.min(1, Math.max(0, (this.expiresAt - performance.now()) / this.duration));
 
-        // La CSP refuse les attributs style : l'angle passe par le CSSOM.
         this.countdownTarget.style.setProperty('--elapsed', `${((1 - remaining) * 360).toFixed(2)}deg`);
     }
 

@@ -8,10 +8,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Process\Process;
 
-/**
- * bin/release-version, lancé comme le job « Release » de ci.yml : message du
- * commit poussé sur main sur l'entrée standard, version en sortie.
- */
 final class ReleaseVersionScriptTest extends TestCase
 {
     #[DataProvider('releaseMerges')]

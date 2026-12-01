@@ -1,11 +1,9 @@
-{# Configurations d'un dispositif (« device ») dans l'ordre de rotation, masquées comprises. #}
 {% set configurations = device.displayConfigurationsInRotationOrder %}
 {% set icon_button = 'flex size-7 items-center justify-center rounded-md ring-1 ring-inset ring-slate-300 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700' %}
 {% set icon = 'viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"' %}
 {% if configurations is empty %}
     <p class="text-slate-600">Aucun quai : le dispositif n'a rien à afficher.</p>
 {% else %}
-    {# Glisser-déposer (contrôleur rotation-sort) : le formulaire d'ordre reçoit toute la rotation au dépôt. Sans JavaScript, les flèches. #}
     <div data-controller="rotation-sort" data-action="turbo:submit-end->rotation-sort#submitEnd">
     <form method="post" action="{{ path('app_device_reorder', {id: device.id}) }}" data-rotation-sort-target="form" hidden>
         <input type="hidden" name="_token" value="{{ csrf_token('reorder-device-' ~ device.id) }}">
@@ -16,7 +14,6 @@
             {% set quay_deprecated = not configuration.quay.active %}
             <li class="flex items-start gap-2 bg-white py-2{{ quay_deprecated ? ' quay-deprecated -mx-2 px-2' }}"
                 data-rotation-sort-target="item" data-configuration-id="{{ configuration.id }}">
-                {# Flèches de rotation ; aux extrémités, un emplacement vide garde l'alignement. Avec le glisser-déposer, visibles au focus clavier seulement. #}
                 <div class="flex shrink-0 flex-col gap-1" data-rotation-arrows>
                     {% for move in [
                         {show: not loop.first, route: 'app_display_configuration_move_up', label: 'Monter', title: 'Afficher plus tôt dans la rotation', icon: 'M5 12.5l5-5 5 5'},
@@ -36,7 +33,6 @@
                     {% endfor %}
                 </div>
                 <div class="min-w-0 flex-1">
-                    {# Masquée : nom en gris moyen, un cran plus foncé sur les hachures, pour garder un contraste AA. #}
                     <p class="truncate font-medium {{ configuration.active ? 'text-slate-900' : (quay_deprecated ? 'text-slate-600' : 'text-slate-500') }}" data-label>{{ name }}</p>
                     {% if quay_deprecated %}
                         {{ include('display_configuration/_deprecated_quay_notice.html.twig') }}
@@ -45,7 +41,6 @@
                     {% endif %}
                 </div>
                 <div class="flex shrink-0 gap-1">
-                    {# Interrupteur : vert, affichée ; gris, masquée. Son nom ne change pas, aria-checked porte l'état. #}
                     <form method="post" action="{{ path('app_display_configuration_visibility', {id: configuration.id}) }}">
                         <input type="hidden" name="_token" value="{{ csrf_token('display-configuration-visibility-' ~ configuration.id) }}">
                         <input type="hidden" name="active" value="{{ configuration.active ? 0 : 1 }}">

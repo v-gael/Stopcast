@@ -14,10 +14,6 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\VarDumper\Cloner\Data;
 use Zenstruck\Foundry\Attribute\ResetDatabase;
 
-/**
- * Limite d'essais du mot de passe actuel, partagée entre le changement de mot
- * de passe et la suppression du compte : 5 essais faux par compte.
- */
 #[ResetDatabase]
 final class CurrentPasswordThrottlingTest extends WebTestCase
 {
@@ -38,8 +34,6 @@ final class CurrentPasswordThrottlingTest extends WebTestCase
     protected function setUp(): void
     {
         $this->client = self::createClient();
-        // Le compteur vit en mémoire dans le conteneur : il doit survivre
-        // d'une requête à l'autre.
         $this->client->disableReboot();
 
         $this->user = UserFactory::createOne(['email' => self::EMAIL]);
@@ -130,9 +124,6 @@ final class CurrentPasswordThrottlingTest extends WebTestCase
         self::assertResponseIsSuccessful();
     }
 
-    /**
-     * Envoie le formulaire avec un mot de passe actuel faux, $count fois.
-     */
     private function assertWrongAttemptsAreRefused(int $count, string $form): void
     {
         for ($i = 0; $i < $count; ++$i) {

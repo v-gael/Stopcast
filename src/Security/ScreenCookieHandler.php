@@ -10,13 +10,6 @@ use Symfony\Component\Security\Core\Exception\BadCredentialsException;
 use Symfony\Component\Security\Http\AccessToken\AccessTokenHandlerInterface;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 
-/**
- * Authentifie l'écran appairé d'un dispositif par le secret de son cookie,
- * cherché sous son haché.
- *
- * Un dispositif désactivé est authentifié quand même : son écran garde son
- * cookie et affiche « Écran désactivé » jusqu'à sa réactivation.
- */
 final readonly class ScreenCookieHandler implements AccessTokenHandlerInterface
 {
     public function __construct(
@@ -34,7 +27,6 @@ final readonly class ScreenCookieHandler implements AccessTokenHandlerInterface
 
         $user = new DeviceUser($device);
 
-        // Le badge porte son propre chargeur : le secret ne sert pas d'identifiant.
         return new UserBadge($user->getUserIdentifier(), static fn (): DeviceUser => $user);
     }
 }

@@ -96,7 +96,6 @@ final class AdminUserDeletionTest extends WebTestCase
 
         $this->client->request('POST', \sprintf('/admin/users/%d/delete', $lea->getId()), ['_token' => 'invalide']);
 
-        // Jeton CSRF invalide : Security renvoie vers la connexion.
         self::assertResponseRedirects('http://localhost/');
         self::assertQueuedEmailCount(0);
         UserFactory::assert()->exists(['email' => self::EMAIL]);
@@ -134,9 +133,6 @@ final class AdminUserDeletionTest extends WebTestCase
         return $this->accountRow($crawler, $email)->selectButton('Supprimer')->form();
     }
 
-    /**
-     * @return int l'identifiant du dispositif
-     */
     private function createDeviceWithConfiguration(User $owner): int
     {
         $device = DeviceFactory::createOne(['owner' => $owner]);

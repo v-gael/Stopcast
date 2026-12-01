@@ -143,7 +143,6 @@ final class AdminUsersTest extends WebTestCase
         $this->client->loginUser($alice);
         $aliceSession = $this->client->getCookieJar()->get('MOCKSESSID');
         self::assertNotNull($aliceSession);
-        // loginUser() réutilise la session du cookie : sans ce vidage, l'admin écraserait celle d'Alice.
         $this->client->getCookieJar()->clear();
         $this->client->loginUser($this->admin);
 

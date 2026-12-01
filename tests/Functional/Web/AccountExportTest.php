@@ -174,7 +174,6 @@ final class AccountExportTest extends WebTestCase
 
         $this->client->request('POST', '/account/export', $parameters);
 
-        // Un jeton invalide est une erreur d'authentification : retour à la connexion.
         self::assertResponseRedirects('/');
         self::assertResponseNotHasHeader('Content-Disposition');
     }
@@ -197,8 +196,6 @@ final class AccountExportTest extends WebTestCase
     }
 
     /**
-     * Téléchargement depuis le bouton de « Mon compte », à une heure figée.
-     *
      * @return array<mixed>
      */
     private function download(): array
@@ -208,7 +205,6 @@ final class AccountExportTest extends WebTestCase
         $form = $crawler->selectButton('Télécharger mes données')->form();
         self::assertSame('false', $form->getFormNode()->getAttribute('data-turbo'));
 
-        // Noyau neuf pour remplacer l'horloge, puis sans reboot pour qu'elle reste en place.
         $kernel = $this->client->getKernel();
         $kernel->shutdown();
         $kernel->boot();

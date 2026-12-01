@@ -11,10 +11,6 @@ use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
 use Symfony\Component\Validator\Exception\UnexpectedTypeException;
 
-/**
- * Vérifie le jeton Turnstile de la requête en cours, quelle que soit la
- * valeur validée.
- */
 final class TurnstileValidator extends ConstraintValidator
 {
     public function __construct(

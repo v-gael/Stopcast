@@ -8,9 +8,6 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\MockClock;
 
 /**
- * Horloge de l'application arrêtée à une heure donnée, dans le fuseau du
- * conteneur : le test l'avance avec sleep().
- *
  * @phpstan-require-extends KernelTestCase
  */
 trait MockClockTrait

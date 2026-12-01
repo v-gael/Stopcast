@@ -11,11 +11,6 @@ use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
- * Durée en secondes choisie parmi des valeurs préréglées (option « presets »),
- * ou saisie après « Autre » (bloc « seconds_presets » de
- * templates/form/tailwind_layout.html.twig). Sans JavaScript, seul le champ
- * nombre s'affiche.
- *
  * @extends AbstractType<int>
  */
 final class SecondsPresetsType extends AbstractType

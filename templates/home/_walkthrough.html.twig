@@ -1,16 +1,5 @@
 {% import 'home/_macros.html.twig' as showcase %}
 
-{#
- # « Comment ça marche » : parcours interactif, le site d'un côté, l'écran de
- # l'autre. Le visiteur clique sur le bouton qui brille, sans rien taper ; le
- # contrôleur « showcase-walkthrough » joue le reste (saisies, appairage) et
- # pilote l'écran (mode « pilote »).
- #
- # Le site est une maquette faite des composants de l'espace web : toutes ses
- # pages sont là, cachées sauf une. Le contrôleur remplit les champs
- # (data-field), montre ce qui dépend de l'avancée (data-when, data-unless) et
- # fait briller le bouton à cliquer (data-go).
- #}
 {% set host = app.request.httpHost %}
 
 {% macro status(label, tone) %}
@@ -26,7 +15,6 @@
     </div>
 {% endmacro %}
 
-{# Résultats de la recherche d'un quai : le premier est choisi. #}
 {% macro options(name, options) %}
     <ul class="absolute inset-x-0 top-full z-10 mt-1 hidden rounded-md bg-white text-xs shadow-lg ring-1 ring-slate-200 [&.is-on]:block" data-when="{{ name }}">
         {% for option in options %}

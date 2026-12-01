@@ -24,7 +24,6 @@ final class DeviceTest extends TestCase
         $device = new Device($this->owner(), 'A')->pairScreen('secret-de-l-ecran');
 
         self::assertTrue($device->hasPairedScreen());
-        // SHA-256 de « secret-de-l-ecran », calculé à part.
         self::assertSame('462e5b58629bac4eb9e97d66bfafe0b4337e875547a5d1f576e8b0879041e12d', $device->getScreenSecretHash());
     }
 
@@ -74,10 +73,6 @@ final class DeviceTest extends TestCase
         self::assertNull($device->getLastSeenAt());
     }
 
-    /**
-     * Le nouvel écran n'a encore jamais donné de nouvelles : le dernier
-     * contact de l'ancien ne vaut pas pour lui.
-     */
     public function testPairingAnotherScreenForgetsTheLastContact(): void
     {
         $device = new Device($this->owner(), 'A')->pairScreen('premier');
@@ -89,9 +84,6 @@ final class DeviceTest extends TestCase
     }
 
     /**
-     * Configurations : « affiché » ou « masqué », suivi de « disparu » si son
-     * quai a disparu du dernier import.
-     *
      * @return iterable<string, array{?string, bool, bool, list<string>, DeviceStatus}>
      */
     public static function statusCases(): iterable
@@ -258,9 +250,6 @@ final class DeviceTest extends TestCase
     }
 
     /**
-     * Un ordre qui ne reprend pas exactement la rotation (changée ailleurs
-     * entre-temps) ne change rien. null : un quai d'un autre dispositif.
-     *
      * @param list<string|null> $labels
      */
     #[DataProvider('mismatchedOrders')]

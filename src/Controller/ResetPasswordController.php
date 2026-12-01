@@ -26,10 +26,6 @@ use SymfonyCasts\Bundle\ResetPassword\Controller\ResetPasswordControllerTrait;
 use SymfonyCasts\Bundle\ResetPassword\Exception\ResetPasswordExceptionInterface;
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
 
-/**
- * Mot de passe oublié : demande d'un lien par email, puis choix d'un nouveau
- * mot de passe depuis ce lien. Pages publiques.
- */
 #[Route('/reset-password')]
 final class ResetPasswordController extends AbstractController
 {
@@ -53,8 +49,6 @@ final class ResetPasswordController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            // Chaque demande valide compte, que le compte existe ou non. Au-delà
-            // de la limite, ni recherche du compte ni mail.
             if ($resetPasswordRequestLimiter->create($request->getClientIp() ?? '')->consume()->isAccepted()) {
                 /** @var string $email */
                 $email = $form->get('email')->getData();
@@ -70,14 +64,10 @@ final class ResetPasswordController extends AbstractController
         ]);
     }
 
-    /**
-     * Même page que le compte existe ou non.
-     */
     #[Route('/check-email', name: 'app_check_email', methods: ['GET'])]
     public function checkEmail(): Response
     {
         return $this->render('reset_password/check_email.html.twig', [
-            // Jeton factice sans compte : ne rien révéler.
             'resetToken' => $this->getTokenObjectFromSession() ?? $this->resetPasswordHelper->generateFakeResetToken(),
         ]);
     }
@@ -91,8 +81,6 @@ final class ResetPasswordController extends AbstractController
         ?string $token = null,
     ): Response {
         if (null !== $token) {
-            // Le jeton passe en session et quitte l'URL : il ne fuit pas vers
-            // l'historique ni vers un script tiers.
             $this->storeTokenInSession($token);
 
             return $this->redirectToRoute('app_reset_password');
@@ -116,12 +104,10 @@ final class ResetPasswordController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            // Un lien ne sert qu'une fois.
             $this->resetPasswordHelper->removeResetRequest($token);
 
             /** @var string $newPassword */
             $newPassword = $form->get('newPassword')->getData();
-            // Un compte en attente s'active ici : sa période d'activité commence.
             if ($user->isPending()) {
                 $user->recordLogin($clock->now());
             }
@@ -149,7 +135,6 @@ final class ResetPasswordController extends AbstractController
         try {
             $resetToken = $this->resetPasswordHelper->generateResetToken($user);
         } catch (ResetPasswordExceptionInterface) {
-            // Demande trop récente : même page, sans révéler que le compte existe.
             return $this->redirectToRoute('app_check_email', status: Response::HTTP_SEE_OTHER);
         }
 

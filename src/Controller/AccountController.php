@@ -103,10 +103,8 @@ final class AccountController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $accountDeleter->delete($user);
 
-            // Invalide la session et efface le cookie « Se souvenir de moi ».
             $security->logout(false);
 
-            // Dans la nouvelle session, ouverte après la déconnexion.
             $this->addFlash('success', 'Votre compte a été supprimé.');
 
             return $this->redirectToRoute('app_home', status: Response::HTTP_SEE_OTHER);

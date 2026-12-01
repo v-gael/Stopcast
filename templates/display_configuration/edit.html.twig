@@ -11,7 +11,6 @@
         {{ include('display_configuration/_deprecated_quay.html.twig') }}
     </div>
 
-    {# Même disposition que la page d'un dispositif : le formulaire sur un tiers, l'écran et ses informations sur deux. #}
     <div class="grid items-start gap-6 lg:grid-cols-3">
         <twig:Card title="Quai">
             {{ form_start(form) }}
@@ -27,7 +26,6 @@
         <twig:Card title="Aperçu de l'écran" class="lg:col-span-2">
             <div class="flex flex-col gap-6 xl:flex-row">
                 <div class="min-w-0 flex-1">
-                    {# La configuration enregistrée, même masquée, sur des passages d'exemple. #}
                     <twig:SampleFrame>
                         {{ include('display/_preview.html.twig', {
                             preview_url: path('app_display_configuration_preview', {id: configuration.id}),

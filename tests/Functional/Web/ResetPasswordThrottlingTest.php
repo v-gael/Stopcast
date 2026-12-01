@@ -11,10 +11,6 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Zenstruck\Foundry\Attribute\ResetDatabase;
 
-/**
- * Limite des demandes de « mot de passe oublié » : 5 demandes par adresse IP,
- * que le compte existe ou non.
- */
 #[ResetDatabase]
 final class ResetPasswordThrottlingTest extends WebTestCase
 {
@@ -31,8 +27,6 @@ final class ResetPasswordThrottlingTest extends WebTestCase
     protected function setUp(): void
     {
         $this->client = self::createClient();
-        // Le compteur vit en mémoire dans le conteneur : il doit survivre
-        // d'une requête à l'autre.
         $this->client->disableReboot();
 
         UserFactory::createOne(['email' => self::EMAIL]);
@@ -55,10 +49,6 @@ final class ResetPasswordThrottlingTest extends WebTestCase
         $this->assertRefused();
     }
 
-    /**
-     * Le captcha est validé avec le formulaire, avant la limite : un robot
-     * sans jeton valide ne bloque pas « mot de passe oublié » pour son IP.
-     */
     public function testFailedTurnstileChecksDoNotCountTowardsTheLimit(): void
     {
         for ($i = 1; $i <= 5; ++$i) {
@@ -96,9 +86,6 @@ final class ResetPasswordThrottlingTest extends WebTestCase
         $this->assertConfirmationPage();
     }
 
-    /**
-     * Cinq demandes acceptées depuis l'adresse par défaut du client.
-     */
     private function exhaustTheLimit(): void
     {
         for ($i = 1; $i <= 5; ++$i) {

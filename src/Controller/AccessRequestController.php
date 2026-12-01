@@ -14,9 +14,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
-/**
- * Demande d'accès d'un visiteur, depuis la vitrine. Page publique.
- */
 #[Route('/demande-acces')]
 final class AccessRequestController extends AbstractController
 {
@@ -31,7 +28,6 @@ final class AccessRequestController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            // Chaque demande valide compte, que l'adresse ait un compte ou non.
             if ($accessRequestLimiter->create($request->getClientIp() ?? '')->consume()->isAccepted()) {
                 /** @var array{email: string, message: ?string} $data */
                 $data = $form->getData();
@@ -48,9 +44,6 @@ final class AccessRequestController extends AbstractController
         ]);
     }
 
-    /**
-     * Même page que l'adresse ait un compte ou non.
-     */
     #[Route('/envoyee', name: 'app_access_request_sent', methods: ['GET'])]
     public function sent(): Response
     {

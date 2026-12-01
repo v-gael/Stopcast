@@ -12,8 +12,6 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 trait ContainerServiceTrait
 {
     /**
-     * Service du conteneur de test, typé par sa classe.
-     *
      * @template T of object
      *
      * @param class-string<T> $id

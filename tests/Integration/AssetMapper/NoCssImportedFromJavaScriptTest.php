@@ -7,12 +7,6 @@ namespace App\Tests\Integration\AssetMapper;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
 
-/**
- * Une CSS importée depuis un module JavaScript devient, dans l'importmap, un
- * module « data:application/javascript,… » que la CSP (script-src 'self')
- * bloque : tout l'import du module échoue, et le JavaScript de la page avec
- * lui. Les feuilles de style passent donc par un <link> dans les templates.
- */
 final class NoCssImportedFromJavaScriptTest extends KernelTestCase
 {
     public function testNoJavaScriptModuleImportsAStylesheet(): void

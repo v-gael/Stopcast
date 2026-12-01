@@ -17,15 +17,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-/**
- * Aperçu de la page d'affichage, réservé au propriétaire du dispositif et
- * affichable dans une iframe du site : sur les passages d'exemple pour la
- * liste des dispositifs et le formulaire d'une configuration, sur les passages
- * réels, comme l'écran, pour la page d'un dispositif.
- *
- * « ?fragment=1 » ne rend que les écrans : la page les relit ainsi à chaque
- * rafraîchissement, sans se recharger.
- */
 final class DisplayPreviewController extends AbstractController
 {
     use DisplayPageRendering;
@@ -35,9 +26,6 @@ final class DisplayPreviewController extends AbstractController
     ) {
     }
 
-    /**
-     * Toute la rotation du dispositif sur les passages d'exemple.
-     */
     #[Route('/devices/{id}/preview', name: 'app_device_preview', requirements: ['id' => Requirement::DIGITS], defaults: [SameOriginFramingListener::ATTRIBUTE => true], methods: ['GET'])]
     #[IsGranted(DeviceVoter::VIEW, 'device')]
     public function device(Device $device, #[MapQueryParameter] bool $fragment = false): Response
@@ -50,10 +38,6 @@ final class DisplayPreviewController extends AbstractController
         );
     }
 
-    /**
-     * Ce que montre l'écran du dispositif, sur les passages réels : écran
-     * désactivé et flux en panne compris.
-     */
     #[Route('/devices/{id}/preview/live', name: 'app_device_live_preview', requirements: ['id' => Requirement::DIGITS], defaults: [SameOriginFramingListener::ATTRIBUTE => true], methods: ['GET'])]
     #[IsGranted(DeviceVoter::VIEW, 'device')]
     public function liveDevice(Device $device, #[MapQueryParameter] bool $fragment = false): Response
@@ -66,9 +50,6 @@ final class DisplayPreviewController extends AbstractController
         );
     }
 
-    /**
-     * Une seule configuration sur les passages d'exemple, même masquée.
-     */
     #[Route('/display-configurations/{id}/preview', name: 'app_display_configuration_preview', requirements: ['id' => Requirement::DIGITS], defaults: [SameOriginFramingListener::ATTRIBUTE => true], methods: ['GET'])]
     #[IsGranted(DeviceVoter::VIEW, new Expression('args["configuration"].getDevice()'))]
     public function configuration(DisplayConfiguration $configuration, #[MapQueryParameter] bool $fragment = false): Response

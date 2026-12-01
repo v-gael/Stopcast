@@ -11,16 +11,6 @@ use App\Gtfs\Realtime\TripUpdatesFeed;
 use App\Repository\QuayRepository;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientExceptionInterface;
 
-/**
- * Choisit les quais de l'appareil de développement : ceux qui ont le plus de
- * passages dans le flux temps réel, pour que l'écran ait de quoi afficher.
- * Les passages sont comptés sur la sortie complète du constructeur de l'index,
- * appelé ici directement : ni l'index ni realtime-worker ne sont lus, et la
- * limite par quai ne met pas à égalité les quais les plus chargés.
- *
- * La nuit ou si le flux est indisponible, complète avec les quais desservis
- * par le plus de lignes, sans faire échouer le chargement des fixtures.
- */
 final readonly class DevelopmentQuaySelector
 {
     public function __construct(

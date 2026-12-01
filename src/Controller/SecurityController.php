@@ -7,10 +7,6 @@ namespace App\Controller;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 
-/**
- * Routes interceptées par le firewall main (form_login et logout) : leurs
- * actions ne sont jamais exécutées. Le formulaire est affiché par la vitrine.
- */
 final class SecurityController extends AbstractController
 {
     #[Route('/login', name: 'app_login', methods: ['POST'])]

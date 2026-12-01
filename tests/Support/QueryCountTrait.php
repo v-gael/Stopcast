@@ -7,11 +7,6 @@ namespace App\Tests\Support;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Middleware\Debug\DebugDataHolder;
 
-/**
- * Nombre de requêtes SQL jouées par un appel, unité de travail vidée : pour
- * vérifier qu'un chargement est groupé, ou, avec un début de requête
- * (« UPDATE device »), qu'une écriture a lieu ou non.
- */
 trait QueryCountTrait
 {
     private function countQueries(callable $callback, ?string $startingWith = null): int

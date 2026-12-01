@@ -4,19 +4,10 @@ declare(strict_types=1);
 
 namespace App\Display;
 
-/**
- * Ce que la page d'affichage montre, prêt à mettre en page : ses écrans dans
- * l'ordre de rotation, ou un écran d'état à leur place.
- *
- * - « $stateMessage » remplace les écrans quand il n'est pas null : « Écran
- *   désactivé ».
- * - « $feedUnavailable » : le flux temps réel n'a pas pu être lu ; l'écran
- *   « indisponible » remplace les écrans.
- */
 final readonly class DisplayPageState
 {
     /**
-     * @param list<Screen> $screens dans l'ordre de rotation
+     * @param list<Screen> $screens
      */
     private function __construct(
         public array $screens,
@@ -26,7 +17,7 @@ final readonly class DisplayPageState
     }
 
     /**
-     * @param list<Screen> $screens dans l'ordre de rotation
+     * @param list<Screen> $screens
      */
     public static function screens(array $screens): self
     {
@@ -44,9 +35,6 @@ final readonly class DisplayPageState
     }
 
     /**
-     * Les variables des gabarits de la page d'affichage qui viennent de cet
-     * état : « offline » y fait de l'écran d'état l'écran « indisponible ».
-     *
      * @return array{screens: list<Screen>, state_message: ?string, offline: bool}
      */
     public function templateVariables(): array

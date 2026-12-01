@@ -12,8 +12,6 @@ use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\FormBuilderInterface;
 
 /**
- * Changement de mot de passe du compte connecté : l'actuel, puis le nouveau deux fois.
- *
  * @extends AbstractType<array{currentPassword: string, newPassword: string}>
  */
 final class ChangePasswordType extends AbstractType

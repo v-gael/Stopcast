@@ -6,14 +6,6 @@ namespace App\Logging;
 
 use Sentry\Event;
 
-/**
- * Masque les données personnelles restées dans un événement Sentry.
- *
- * Appelé par SentryBeforeSend, il applique les règles de PersonalDataMasker au
- * message, aux exceptions, aux données ajoutées, aux contextes, aux tags et à
- * la requête. L'utilisateur est retiré : data_collection ne le collecte déjà
- * pas, ceci couvre un ajout par un autre chemin.
- */
 final readonly class SentryEventScrubber
 {
     public function __construct(

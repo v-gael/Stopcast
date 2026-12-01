@@ -3,37 +3,30 @@
 {% block title %}{{ device.label }} · Stopcast{% endblock %}
 
 {% block meta %}
-    {# Une action qui ramène ici met la page à jour sans la faire remonter. #}
     <meta name="turbo-refresh-method" content="morph">
     <meta name="turbo-refresh-scroll" content="preserve">
 {% endblock %}
 
 {% block content %}
-    {# L'état du dispositif est dans la colonne « Dispositif », pas en badge à côté du titre. #}
     <h1 class="mb-6 text-2xl font-bold text-slate-900">{{ device.label }}</h1>
 
-    {# Un tiers pour la rotation, deux pour le dispositif : son écran, et à côté ses réglages, à la hauteur de l'écran. #}
     <div class="grid items-start gap-6 lg:grid-cols-3">
         <twig:Card title="Quais">
             {{ include('display_configuration/_rotation.html.twig') }}
         </twig:Card>
 
         <twig:Card title="Dispositif" class="lg:col-span-2">
-            {# Le contenu d'un composant ne voit pas les imports du gabarit. #}
             {% import 'device/_status.html.twig' as status_macros %}
             <div class="flex flex-col gap-6 xl:flex-row">
                 <div class="min-w-0 flex-1">
-                    {# Ce que l'écran montre, sur les passages réels : la liste des dispositifs garde ceux d'exemple. #}
                     {{ include('display/_preview.html.twig', {
                         preview_url: path('app_device_live_preview', {id: device.id}),
                         preview_title: 'Aperçu de « ' ~ device.label ~ ' »',
                     }, with_context = false) }}
                 </div>
 
-                {# Rechargé seul tant que l'état va changer (un écran en cours d'appairage) : l'aperçu et les messages restent en place. #}
                 <turbo-frame id="device-summary" target="_top" class="flex shrink-0 flex-col justify-between gap-4 xl:w-56">
                     <dl class="space-y-2 text-sm">
-                        {# L'état, et la date de création au survol (et pour les lecteurs d'écran). Ce qui l'explique est dans les lignes suivantes et dans la colonne « Quais ». #}
                         {% set created = 'Créé le ' ~ device.createdAt|date('d/m/Y à H:i') %}
                         <div>
                             <dt class="font-medium text-slate-500">État</dt>

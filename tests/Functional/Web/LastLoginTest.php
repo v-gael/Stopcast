@@ -55,7 +55,6 @@ final class LastLoginTest extends WebTestCase
         $rememberMe = $this->client->getCookieJar()->get('REMEMBERME');
         self::assertInstanceOf(Cookie::class, $rememberMe);
 
-        // Le cookie seul, sans session, quelques jours plus tard.
         self::mockTime('+10 days');
         $this->client->getCookieJar()->clear();
         $this->client->getCookieJar()->set($rememberMe);

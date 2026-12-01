@@ -9,8 +9,7 @@ use App\Entity\Quay;
 final readonly class DevelopmentQuaySelection
 {
     /**
-     * @param list<Quay>  $quays
-     * @param string|null $fallbackReason pourquoi le classement temps réel a été complété, null s'il a suffi
+     * @param list<Quay> $quays
      */
     public function __construct(
         public array $quays,

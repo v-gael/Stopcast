@@ -6,12 +6,6 @@ namespace App\Tests\Integration\Server;
 
 use PHPUnit\Framework\TestCase;
 
-/**
- * Les métriques de Caddy et de FrankenPHP ne sont servies que par le site
- * :9180, lu par Alloy sur le réseau observability : jamais par le site
- * principal, que cloudflared route depuis Internet. bin/smoke-test vérifie
- * aussi le 404 de /metrics sur l'instance déployée.
- */
 final class CaddyfileMetricsTest extends TestCase
 {
     public function testMetricsAreServedByThePortDedicatedToThem(): void
@@ -27,10 +21,6 @@ final class CaddyfileMetricsTest extends TestCase
         self::assertDoesNotMatchRegularExpression('/^\s*metrics\b/m', $this->siteBlock('{$SERVER_NAME:localhost}'));
     }
 
-    /**
-     * Le bloc de premier niveau qui commence par « <adresse> { », jusqu'à son
-     * accolade fermante en début de ligne.
-     */
     private function siteBlock(string $address): string
     {
         $caddyfile = (string) file_get_contents(\dirname(__DIR__, 3).'/frankenphp/Caddyfile');

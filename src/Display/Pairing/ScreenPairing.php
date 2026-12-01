@@ -12,40 +12,16 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 
-/**
- * Appairage d'un écran par code, façon télévision : l'écran ouvre une demande
- * et affiche son code, le propriétaire d'un dispositif saisit ce code, et
- * l'écran reçoit à sa prochaine interrogation le secret de son cookie.
- *
- * Une demande est identifiée par un secret aléatoire que seul l'écran détient
- * (dans un cookie temporaire) : le code, court et affiché, ne permet pas de
- * récupérer le secret de l'écran. Le code change toutes les minutes et reste
- * accepté une minute de plus, comme le code précédent d'une appli
- * d'authentification.
- *
- * Les demandes vivent en cache, pas en base. Les durées sont vérifiées avec
- * l'horloge, l'expiration du cache ne fait que libérer la place.
- */
 final readonly class ScreenPairing
 {
-    /** Durée d'affichage d'un code, en secondes. */
     public const int CODE_DISPLAY_SECONDS = 60;
 
-    /** Durée pendant laquelle un code est accepté, en secondes. */
     public const int CODE_ACCEPT_SECONDS = 120;
 
-    /** Une demande que l'écran n'interroge plus est oubliée après ce délai, en secondes. */
     private const int REQUEST_IDLE_SECONDS = 600;
 
-    /**
-     * Après la saisie d'un code, le dispositif est « Appairage en cours » tant
-     * que l'écran n'a pas récupéré son appairage, au plus ce délai en secondes :
-     * l'écran interroge toutes les 5 secondes, s'il se tait plus longtemps il
-     * est sans doute parti. L'appairage aboutit quand même s'il revient.
-     */
     private const int AWAITED_PAIRING_SECONDS = 60;
 
-    /** Délai pendant lequel on attend le premier contact d'un écran tout juste appairé, en secondes. */
     private const int AWAITED_FIRST_CONTACT_SECONDS = 120;
 
     public function __construct(
@@ -61,15 +37,6 @@ final readonly class ScreenPairing
     ) {
     }
 
-    /**
-     * État de l'appairage d'un écran qui n'a pas de cookie de dispositif.
-     *
-     * Reprend sa demande s'il en a une : même code tant qu'il est affiché, un
-     * nouveau ensuite. Sinon, en ouvre une. Si le code a été saisi entre-temps,
-     * appaire l'écran au dispositif.
-     *
-     * Seule la génération d'un code compte dans la limite par adresse IP.
-     */
     public function forScreen(#[\SensitiveParameter] ?string $requestSecret, string $clientIp): PendingPairing|PairedScreen|PairingThrottled
     {
         $request = null === $requestSecret ? null : $this->request($requestSecret);
@@ -82,7 +49,6 @@ final readonly class ScreenPairing
                 return $this->pair($device);
             }
 
-            // Dispositif supprimé entre la saisie et l'interrogation : nouvelle demande.
             $request = null;
         }
 
@@ -99,7 +65,6 @@ final readonly class ScreenPairing
             return new PairingThrottled();
         }
 
-        // Code suivant : le précédent reste accepté jusqu'à l'expiration de son entrée.
         $request = new PairingRequest($this->unusedCode(), $now, $request?->code);
         $this->saveRequest($secret, $request);
 
@@ -112,17 +77,10 @@ final readonly class ScreenPairing
         return $this->pending($secret, $request);
     }
 
-    /**
-     * Saisie d'un code par le propriétaire du dispositif. Un code sert une
-     * fois : le code affiché et le précédent sont alors retirés.
-     *
-     * Les saisies fausses sont limitées par compte.
-     */
     public function confirm(string $input, Device $device): PairingConfirmation
     {
         $limiter = $this->entryLimiter->create((string) $device->getOwner()->getId());
 
-        // consume(0) lit l'état sans consommer d'essai.
         if (0 === $limiter->consume(0)->getRemainingTokens()) {
             return PairingConfirmation::TooManyAttempts;
         }
@@ -150,11 +108,6 @@ final readonly class ScreenPairing
         return PairingConfirmation::Confirmed;
     }
 
-    /**
-     * Un code a été saisi pour ce dispositif il y a moins
-     * d'AWAITED_PAIRING_SECONDS, et l'écran n'a pas encore récupéré son
-     * appairage.
-     */
     public function isAwaitingScreen(Device $device): bool
     {
         $progress = $this->progress($device);
@@ -162,9 +115,6 @@ final readonly class ScreenPairing
         return $progress instanceof PairingProgress && !$progress->screenPaired && $this->isWithin($progress->since, self::AWAITED_PAIRING_SECONDS);
     }
 
-    /**
-     * L'écran a récupéré son appairage il y a moins d'AWAITED_FIRST_CONTACT_SECONDS.
-     */
     public function isAwaitingFirstContact(Device $device): bool
     {
         $progress = $this->progress($device);
@@ -172,9 +122,6 @@ final readonly class ScreenPairing
         return $progress instanceof PairingProgress && $progress->screenPaired && $this->isWithin($progress->since, self::AWAITED_FIRST_CONTACT_SECONDS);
     }
 
-    /**
-     * Clé de la demande qui a affiché ce code, s'il est encore accepté.
-     */
     private function acceptedRequestKey(string $code): ?string
     {
         $entry = $this->cache->getItem($this->codeKey($code))->get();
@@ -242,9 +189,6 @@ final readonly class ScreenPairing
         $this->cache->save($item);
     }
 
-    /**
-     * Un code qu'aucune demande en cours n'utilise.
-     */
     private function unusedCode(): string
     {
         do {
@@ -254,10 +198,6 @@ final readonly class ScreenPairing
         return $code;
     }
 
-    /**
-     * La clé porte le haché du secret, pas le secret : le cache sur disque ne
-     * le contient jamais en clair.
-     */
     private function requestKey(#[\SensitiveParameter] string $requestSecret): string
     {
         return 'request_'.hash('sha256', $requestSecret);

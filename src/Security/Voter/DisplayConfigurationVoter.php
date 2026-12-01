@@ -11,9 +11,6 @@ use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
 /**
- * Une configuration d'affichage n'est accessible qu'au propriétaire de son dispositif,
- * administrateurs compris. Changer sa place dans la rotation relève de EDIT.
- *
  * @extends Voter<string, DisplayConfiguration>
  */
 final class DisplayConfigurationVoter extends Voter

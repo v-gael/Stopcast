@@ -8,12 +8,6 @@ use App\Security\TurnstileVerifier;
 use Symfony\Component\Validator\Attribute\HasNamedArguments;
 use Symfony\Component\Validator\Constraint;
 
-/**
- * Captcha Turnstile d'un formulaire public : le jeton que le widget ajoute
- * à la requête (TurnstileVerifier::RESPONSE_FIELD), obtenu pour l'action du
- * formulaire (TurnstileVerifier::ACTION_*). Posée sur le formulaire entier,
- * elle affiche son erreur au-dessus des champs.
- */
 #[\Attribute(\Attribute::TARGET_CLASS)]
 final class Turnstile extends Constraint
 {

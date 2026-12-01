@@ -32,12 +32,6 @@ class ResetPasswordRequestRepository extends ServiceEntityRepository implements 
         return new ResetPasswordRequest($user, $expiresAt, $selector, $hashedToken);
     }
 
-    /**
-     * Supprime les demandes expirées des comptes actifs. Celles d'un compte en
-     * attente restent : elles datent sa dernière invitation.
-     *
-     * @return int le nombre de demandes supprimées
-     */
     public function removeExpiredRequestsOfActiveUsers(\DateTimeImmutable $now): int
     {
         $activeUsers = $this->getEntityManager()->createQueryBuilder()

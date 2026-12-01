@@ -8,14 +8,6 @@ use Sentry\Event;
 use Sentry\EventHint;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
-/**
- * before_send de Sentry : écarte les erreurs client, puis masque le reste.
- *
- * Symfony journalise toute exception HTTP 4xx au niveau error. Une erreur
- * client (jeton refusé, accès interdit, limite de débit) n'est pas une panne,
- * et elle consommerait le quota ; ignore_exceptions ne filtre que par classe,
- * pas par statut.
- */
 final readonly class SentryBeforeSend
 {
     public function __construct(

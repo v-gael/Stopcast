@@ -33,10 +33,6 @@ use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Zenstruck\Foundry\Attribute\ResetDatabase;
 
-/**
- * Appairage d'un écran vu par l'écran : il affiche un code sur /display,
- * interroge /display/pairing, et reçoit son cookie une fois le code saisi.
- */
 #[ResetDatabase]
 final class DisplayPairingTest extends WebTestCase
 {
@@ -62,10 +58,7 @@ final class DisplayPairingTest extends WebTestCase
 
     protected function setUp(): void
     {
-        // Le cookie de l'écran est Secure : BrowserKit ne l'envoie qu'en HTTPS.
         $this->client = self::createClient(server: ['HTTPS' => 'on']);
-        // Demandes d'appairage et compteurs en mémoire : le conteneur doit
-        // survivre d'une requête à l'autre.
         $this->client->disableReboot();
 
         $this->clock = $this->mockClock(self::NOW);
@@ -123,8 +116,6 @@ final class DisplayPairingTest extends WebTestCase
         self::assertSame(['Centre'], $crawler->filter('.screen__stop')->each(static fn ($stop): string => $stop->text()));
         self::assertSame(['1'], $crawler->filter('.passage__route')->each(static fn ($route): string => $route->text()));
         self::assertSame('/display?fragment=1', $crawler->filter('body')->attr('data-display-url-value'));
-        // Les passages sont des instants ; seule l'horloge de l'écran dépend
-        // du fuseau, celui du réseau quel que soit celui du navigateur.
         self::assertSame('Europe/Paris', $crawler->filter('body')->attr('data-display-time-zone-value'));
     }
 
@@ -206,7 +197,6 @@ final class DisplayPairingTest extends WebTestCase
         self::assertNotNull($requestCookie);
         $this->ownerEntersCode($code);
 
-        // Un autre navigateur, qui connaît le code mais pas le secret de la demande.
         $this->client->getCookieJar()->clear();
         $this->client->request('GET', '/display/pairing');
 
@@ -287,10 +277,6 @@ final class DisplayPairingTest extends WebTestCase
         self::assertSame(['1'], $crawler->filter('.passage__route')->each(static fn ($route): string => $route->text()));
     }
 
-    /**
-     * Le bus annoncé à 5 minutes, 4 min 30 plus tard : « 0 min » laisse la
-     * place au pictogramme du bus à quai.
-     */
     public function testPassageDueNowShowsTheBusAtStop(): void
     {
         $this->serveRealtimeFeed();
@@ -403,7 +389,6 @@ final class DisplayPairingTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(503);
         self::assertSame('', (string) $this->client->getResponse()->getContent());
-        // Une panne du flux est journalisée par realtime-worker, pas par chaque écran.
         self::assertFalse($logs->hasWarningThatContains('GTFS-RT feed unavailable.'));
 
         $crawler = $this->client->request('GET', '/display');
@@ -414,7 +399,6 @@ final class DisplayPairingTest extends WebTestCase
         self::assertCount(0, $crawler->filter('.passage'));
         self::assertSelectorTextSame('.screen__message', 'Horaires temps réel indisponibles');
         self::assertCount(0, $crawler->filter('.screen__message svg'));
-        // Pictogramme vectoriel nommé, de la couleur des en-têtes.
         $noSignal = $crawler->filter('.screen__columns svg.screen__no-signal');
         self::assertCount(1, $noSignal);
         self::assertSame('img', $noSignal->attr('role'));
@@ -480,7 +464,6 @@ final class DisplayPairingTest extends WebTestCase
     {
         $this->serveRealtimeFeed();
         $this->pairedScreen();
-        // Premier rafraîchissement hors mesure : il enregistre le contact.
         $this->client->request('GET', '/display?fragment=1');
 
         $withOneQuay = $this->fragmentQueries();
@@ -500,7 +483,6 @@ final class DisplayPairingTest extends WebTestCase
     public function testUserSessionDoesNotOpenTheDisplay(): void
     {
         $this->serveRealtimeFeed();
-        // Vraie connexion par le formulaire : loginUser() injecterait le jeton quel que soit le firewall.
         $this->logIn($this->owner->getEmail(), UserFactory::DEFAULT_PASSWORD);
         self::assertResponseRedirects('/devices');
 
@@ -517,33 +499,22 @@ final class DisplayPairingTest extends WebTestCase
         $this->client->request('GET', '/devices');
         self::assertResponseRedirects('/');
 
-        // /display-configurations reste sur le firewall des comptes.
         $this->client->request('GET', '/display-configurations/new');
         self::assertResponseRedirects('/');
     }
 
-    /**
-     * Le propriétaire se connecte et saisit le code sur la fiche de son dispositif.
-     */
     private function ownerEntersCode(string $code, ?Device $device = null): void
     {
         $this->client->loginUser($this->owner);
         $this->enterCode($code, $device ?? $this->device);
     }
 
-    /**
-     * L'écran interroge le serveur et reçoit le cookie de son dispositif.
-     */
     private function pairScreen(): void
     {
         $this->receiveScreenCookie();
         self::assertNotNull($this->screenCookie());
     }
 
-    /**
-     * Un écran appairé au dispositif de test, puis l'espace web quitté : le
-     * client ne porte plus que les cookies de l'écran.
-     */
     private function pairedScreen(): void
     {
         $code = $this->displayedCode();
@@ -555,10 +526,6 @@ final class DisplayPairingTest extends WebTestCase
         $this->pairScreen();
     }
 
-    /**
-     * Cookie refusé : le fragment répond 401, la page se recharge sur elle-même
-     * puis montre l'écran d'appairage ; le cookie est effacé.
-     */
     private function assertSentBackToPairing(): void
     {
         $cookie = $this->screenCookie();
@@ -577,17 +544,11 @@ final class DisplayPairingTest extends WebTestCase
         self::assertSelectorExists('.pairing__code');
     }
 
-    /**
-     * Écritures de la table device pendant une requête de l'écran.
-     */
     private function deviceWrites(string $uri): int
     {
         return $this->countQueries(fn () => $this->client->request('GET', $uri), 'UPDATE device ');
     }
 
-    /**
-     * Requêtes SQL d'un rafraîchissement de l'écran, qui doit réussir.
-     */
     private function fragmentQueries(): int
     {
         $queries = $this->countQueries(fn () => $this->client->request('GET', '/display?fragment=1'));
@@ -596,9 +557,6 @@ final class DisplayPairingTest extends WebTestCase
         return $queries;
     }
 
-    /**
-     * Un quai affiché de plus sur le dispositif de test pour chacun de ces arrêts.
-     */
     private function addQuays(string ...$stopIds): void
     {
         $device = $this->storedDevice($this->device);
@@ -625,14 +583,8 @@ final class DisplayPairingTest extends WebTestCase
         return $this->client->getCookieJar()->get('STOPCAST_DISPLAY', '/', 'localhost');
     }
 
-    /**
-     * Le flux temps réel annonce un passage de la ligne 1 dans 5 minutes au
-     * quai S1, et l'index des passages en est rafraîchi.
-     */
     private function serveRealtimeFeed(): void
     {
-        // Daté de l'horloge du test à chaque téléchargement : un flux à l'heure
-        // fixée serait périmé une fois l'horloge avancée.
         self::getContainer()->set('http_client', new MockHttpClient(fn (): MockResponse => self::feedResponse([
             new FeedEntity()->setTripUpdate(new TripUpdate()
                 ->setTrip(new TripDescriptor()->setTripId('T1')->setRouteId('R1'))

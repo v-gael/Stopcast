@@ -6,10 +6,6 @@ namespace App\Tests\Functional\Web;
 
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-/**
- * Hôtes acceptés dans l'en-tête Host (TRUSTED_HOSTS) : les liens des emails
- * sont construits à partir de lui.
- */
 final class TrustedHostsTest extends WebTestCase
 {
     public function testTrustedHostIsServed(): void

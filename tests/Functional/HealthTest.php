@@ -11,13 +11,6 @@ use Monolog\LogRecord;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Zenstruck\Foundry\Attribute\ResetDatabase;
 
-/**
- * /health : appelé par le healthcheck Docker, bin/smoke-test et la sonde
- * d'uptime, sans compte.
- *
- * #[ResetDatabase] crée la base de test : sans lui, le test réussit seulement si
- * un test passé avant l'a créée.
- */
 #[ResetDatabase]
 final class HealthTest extends WebTestCase
 {
@@ -40,7 +33,6 @@ final class HealthTest extends WebTestCase
     {
         $client = self::createClient();
         $logs = $this->appLogs();
-        // Une vraie connexion, vers un hôte qui n'existe pas (.invalid, RFC 2606).
         self::getContainer()->set('doctrine.dbal.default_connection', DriverManager::getConnection([
             'driver' => 'pdo_pgsql',
             'host' => 'database.invalid',

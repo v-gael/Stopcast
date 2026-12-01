@@ -4,16 +4,10 @@ import { Controller } from '@hotwired/stimulus';
 const PRESS_MS = 180;
 const FLY_MS = 900;
 
-// Saisie lettre à lettre : un temps par lettre.
 const typing = (field, text, ms) => [...text].map((_, length) => ({ fields: { [field]: text.slice(0, length + 1) }, focus: field, ms }));
 
 const IDLE = { screen: 'idle' };
 
-/*
- * Le parcours, étape par étape : des temps qui changent la maquette du site
- * (page montrée, champs, ce qui dépend de l'avancée) et l'écran, puis
- * attendent un délai ou le clic du visiteur sur le bouton qui brille (go).
- */
 const steps = (address) => [
     [
         { page: '/devices', screen: IDLE, go: 'add-device' },
@@ -54,14 +48,6 @@ const steps = (address) => [
     ],
 ];
 
-/*
- * « Comment ça marche » de la vitrine (templates/home/_walkthrough.html.twig) :
- * le parcours démarre à l'étape 1 et attend le visiteur à chaque bouton qui
- * brille. Une étape cliquée reprend le parcours à son début, avec le site dans
- * l'état où les étapes précédentes l'ont laissé ; « Recommencer » repart de la
- * première. L'écran du parcours reçoit ses commandes par postMessage
- * (showcase_screen_controller.js).
- */
 export default class extends Controller {
     static targets = ['step', 'caption', 'page', 'path', 'address', 'screen'];
 
@@ -74,7 +60,6 @@ export default class extends Controller {
         this.following = false;
         this.sentScreen = null;
         this.frame = this.screenTarget.querySelector('iframe');
-        // Écran pas encore chargé, ou rechargé : il reçoit l'état courant.
         this.onFrameLoad = () => this.#send(true);
         this.frame.addEventListener('load', this.onFrameLoad);
         this.#play(0);
@@ -111,7 +96,6 @@ export default class extends Controller {
         this.#cancel?.();
         const run = this.run;
 
-        // État laissé par les étapes précédentes, sans les jouer.
         this.state = { page: '/devices', fields: {}, on: new Set(), focus: null, screen: IDLE };
         this.steps.slice(0, from).flat().forEach((beat) => this.#apply(beat));
 
@@ -170,8 +154,6 @@ export default class extends Controller {
         this.element.querySelectorAll('[data-when]').forEach((element) => element.classList.toggle('is-on', state.on.has(element.dataset.when)));
         this.element.querySelectorAll('[data-unless]').forEach((element) => element.classList.toggle('is-off', state.on.has(element.dataset.unless)));
 
-        // Le focus clavier suit le bouton qui brille ; entre deux, il attend sur le parcours (tabindex="-1"),
-        // la page du bouton cliqué venant peut-être d'être cachée.
         const follow = Boolean(this.glowing?.contains(document.activeElement)) || (this.following && document.activeElement === this.element);
 
         this.glowing?.classList.remove('showcase-glow', 'showcase-press');
@@ -203,7 +185,6 @@ export default class extends Controller {
         this.captionTarget.textContent = caption;
     }
 
-    // Commande à l'écran, s'il ne l'a pas déjà ; de la même origine seulement.
     #send(force) {
         const command = JSON.stringify(this.state.screen);
 
@@ -233,7 +214,6 @@ export default class extends Controller {
         });
     }
 
-    // L'adresse copiée part du site vers l'écran.
     async #fly() {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             return;

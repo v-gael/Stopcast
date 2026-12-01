@@ -16,20 +16,10 @@ use Symfony\Component\Panther\PantherTestCase;
 use Symfony\Component\Panther\ServerExtensionLegacy;
 
 /**
- * Gestes des tests navigateur (Panther) : visite d'une page et contrôle de la
- * console de Chrome. Le serveur web de Panther est un autre processus que le
- * test : ni loginUser() ni remplacement de service n'y ont d'effet. Il ne
- * voit pas non plus une transaction de DAMA : les tests navigateur ont leur
- * configuration, sans DAMA (phpunit.browser.dist.xml).
- *
  * @phpstan-require-extends PantherTestCase
  */
 trait BrowserTestTrait
 {
-    /**
-     * Sous DAMA, les données du test resteraient dans sa transaction : la
-     * page les chercherait en vain, loin de la cause.
-     */
     #[Before]
     protected function assertRunningWithoutDama(): void
     {
@@ -39,10 +29,6 @@ trait BrowserTestTrait
         );
     }
 
-    /**
-     * Le navigateur de Panther, partagé entre les tests : sans les cookies
-     * d'un test précédent.
-     */
     private function anonymousClient(): Client
     {
         $client = self::createPantherClient();
@@ -51,9 +37,6 @@ trait BrowserTestTrait
         return $client;
     }
 
-    /**
-     * Visite une page puis vérifie que la console est restée propre.
-     */
     private function visitWithCleanConsole(Client $client, string $path): Crawler
     {
         $crawler = $client->request('GET', $path);
@@ -62,11 +45,6 @@ trait BrowserTestTrait
         return $crawler;
     }
 
-    /**
-     * Échoue sur tout message de niveau erreur reçu depuis le dernier appel :
-     * console.error, exception ou promesse rejetée sans catch, violation CSP,
-     * requête en échec. Les avertissements sont ignorés.
-     */
     private function assertNoBrowserErrors(Client $client, string $step): void
     {
         $errors = [];
@@ -79,10 +57,6 @@ trait BrowserTestTrait
         self::assertSame([], $errors, \sprintf('Erreurs dans la console de Chrome sur « %s » (%s).', $step, $client->getCurrentURL()));
     }
 
-    /**
-     * Connexion depuis le panneau de l'en-tête de la vitrine, une fois que le widget
-     * Turnstile (clé de test, jeton factice) a rempli son champ.
-     */
     private function logInFromShowcase(Client $client, string $email, string $password): void
     {
         $crawler = $this->visitWithCleanConsole($client, '/');
@@ -97,17 +71,6 @@ trait BrowserTestTrait
         $this->assertNoBrowserErrors($client, 'connexion');
     }
 
-    /**
-     * Dernière lecture de la console, après chaque test : une erreur arrivée
-     * après le dernier contrôle (requête, contrôleur Stimulus, iframe) n'est
-     * pas perdue. Panther a déjà pris sa capture d'échec (tearDown passe
-     * avant) : elle est prise ici.
-     *
-     * Puis le navigateur quitte la page : rien de ce qu'elle lancerait encore
-     * (préchargement de Turbo, requête en cours, minuteur, iframe) ne tombe
-     * sur la base que le test suivant réinitialise. La console est vidée de ce
-     * que ce départ a pu y laisser.
-     */
     #[After]
     protected function assertNoBrowserErrorsAtTheEnd(): void
     {
@@ -129,9 +92,6 @@ trait BrowserTestTrait
         }
     }
 
-    /**
-     * Clic sur « Se connecter » de l'en-tête : le panneau de connexion s'ouvre.
-     */
     private function openLoginPanel(Client $client): void
     {
         $this->driver($client)->findElement(WebDriverBy::cssSelector('header button[popovertarget="connexion"]'))->click();
@@ -145,9 +105,6 @@ trait BrowserTestTrait
         ));
     }
 
-    /**
-     * Le Chrome de Panther, pour les gestes de souris et de clavier.
-     */
     private function driver(Client $client): RemoteWebDriver
     {
         $driver = $client->getWebDriver();
@@ -156,9 +113,6 @@ trait BrowserTestTrait
         return $driver;
     }
 
-    /**
-     * Largeur arrondie, en pixels, du premier élément qui répond au sélecteur.
-     */
     private function widthOf(Client $client, string $selector): int
     {
         $width = $client->executeScript(\sprintf('return Math.round(document.querySelector(%s).getBoundingClientRect().width);', json_encode($selector, \JSON_THROW_ON_ERROR)));

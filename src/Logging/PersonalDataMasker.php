@@ -4,35 +4,18 @@ declare(strict_types=1);
 
 namespace App\Logging;
 
-/**
- * Masque les données personnelles et les secrets d'un texte.
- *
- * - IPv4 tronquées en /24, IPv6 en /48 ;
- * - emails réduits à leurs premières lettres et à leur domaine de premier
- *   niveau (voir EMAIL) ;
- * - jeton d'un lien de réinitialisation du mot de passe, d'invitation ou
- *   de changement d'email remplacé : il est secret tant qu'il est valable ;
- * - dans un tableau (maskValues), valeur d'une clé « token » remplacée.
- */
 final class PersonalDataMasker
 {
     private const string TOKEN_KEY = 'token';
 
-    // Une alternative par route à jeton ({token}) : PersonalDataMaskingTest
-    // vérifie qu'aucune n'est oubliée.
     private const string TOKEN_IN_URL = '#(/reset-password/reset/|/invitation/|/email-change/)[^/?\s"\'&]+#';
 
-    // jeanne@example.com devient j***@e***.com. Le domaine de premier niveau
-    // est facultatif : PostgreSQL tronque les valeurs de ses messages d'erreur
-    // (« jeanne@exam... »).
     private const string EMAIL = '/(?<![\w.%+-])([A-Za-z0-9])[\w.%+-]*@([A-Za-z0-9])[A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)*?(?:\.([A-Za-z]{2,}))?(?![\w-]|\.[A-Za-z0-9])/';
 
     private const string OCTET = '(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)';
 
     private const string IPV4 = '/(?<![\w.])((?:'.self::OCTET.'\.){3})'.self::OCTET.'(?!\w|\.\d)/';
 
-    // Candidats seulement (au moins deux « : ») : filter_var() décide. Les
-    // bornes excluent les « :: » de PHP (Foo::bar), collés à des lettres.
     private const string IPV6_CANDIDATE = '/(?<![\w:.])[0-9A-Fa-f:]*:[0-9A-Fa-f:]*:[0-9A-Fa-f:]*(?:\d{1,3}(?:\.\d{1,3}){3})?(?![\w:]|\.\d)/';
 
     public function mask(string $text): string
@@ -49,11 +32,6 @@ final class PersonalDataMasker
     }
 
     /**
-     * Masque les chaînes d'un tableau, à toute profondeur ; les autres valeurs
-     * (objets compris) restent telles quelles. La valeur d'une clé « token »
-     * devient *** : un jeton seul, comme dans les route_parameters du log
-     * « Matched route », n'est reconnu par aucun motif.
-     *
      * @template TKey of array-key
      *
      * @param array<TKey, mixed> $values
@@ -86,7 +64,6 @@ final class PersonalDataMasker
             return $address;
         }
 
-        // IPv4 dans IPv6 (::ffff:a.b.c.d) : la partie IPv4 suit la règle IPv4.
         if (str_starts_with($binary, str_repeat("\0", 10)."\xff\xff")) {
             return '::ffff:'.implode('.', [\ord($binary[12]), \ord($binary[13]), \ord($binary[14]), 0]);
         }

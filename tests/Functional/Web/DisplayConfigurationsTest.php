@@ -45,7 +45,6 @@ final class DisplayConfigurationsTest extends WebTestCase
         $this->client->request('GET', '/display-configurations');
         self::assertResponseStatusCodeSame(404);
 
-        // Une configuration se gère depuis son dispositif : ses pages relèvent du menu « Dispositifs ».
         $crawler = $this->client->request('GET', \sprintf('/display-configurations/%d/edit', $configuration->getId()));
         self::assertCount(0, $crawler->filter('header nav')->selectLink("Configurations d'affichage"));
         self::assertSelectorTextSame('header nav [aria-current="page"]', 'Dispositifs');
@@ -73,10 +72,6 @@ final class DisplayConfigurationsTest extends WebTestCase
         self::assertSame(['Troisième', 'Premier', 'Deuxième'], $this->displayedTitles($device));
     }
 
-    /**
-     * Le glisser-déposer envoie toute la rotation, dans le nouvel ordre, par
-     * le formulaire d'ordre de la fiche.
-     */
     public function testDroppingSavesTheWholeOrderServedToTheDevice(): void
     {
         $device = DeviceFactory::createOne(['owner' => $this->user]);
@@ -95,7 +90,6 @@ final class DisplayConfigurationsTest extends WebTestCase
         $device = DeviceFactory::createOne(['owner' => $this->user]);
         $first = $this->configure($device, 'Premier');
         $second = $this->configure($device, 'Deuxième');
-        // Ajouté dans un autre onglet, après l'affichage de la fiche.
         $this->configure($device, 'Troisième');
 
         $this->postOrder($device, [$second, $first]);
@@ -666,9 +660,6 @@ final class DisplayConfigurationsTest extends WebTestCase
     }
 
     /**
-     * Envoie cet ordre par le formulaire d'ordre de la fiche du dispositif,
-     * comme le fait le glisser-déposer.
-     *
      * @param list<DisplayConfiguration> $configurations
      */
     private function postOrder(Device $device, array $configurations): void
@@ -689,7 +680,6 @@ final class DisplayConfigurationsTest extends WebTestCase
         $device = $entityManager->find(Device::class, $device->getId());
         self::assertInstanceOf(Device::class, $device);
 
-        // Le quai porte le nom de la configuration : l'écran n'affiche que le nom du quai.
         $configuration = new DisplayConfiguration($device, $quay ?? $this->quay('S'.random_int(100, 999_999), mb_strtoupper($label)))->setLabel($label);
         $device->appendDisplayConfiguration($configuration);
         $entityManager->persist($configuration);
@@ -699,9 +689,6 @@ final class DisplayConfigurationsTest extends WebTestCase
     }
 
     /**
-     * Titres des écrans que la page d'affichage montre à l'écran appairé du
-     * dispositif (libellé, ou à défaut nom du quai), dans l'ordre de rotation.
-     *
      * @return list<string>
      */
     private function displayedTitles(Device $device): array
@@ -710,8 +697,6 @@ final class DisplayConfigurationsTest extends WebTestCase
         $entityManager->find(Device::class, $device->getId())?->pairScreen('secret-de-l-ecran');
         $entityManager->flush();
 
-        // Sur RealtimeFeedMock : les quais créés ici ne sont desservis par aucune
-        // ligne, et n'ont donc aucun passage.
         $this->refreshPassageIndex();
 
         $this->client->getCookieJar()->set(new Cookie('STOPCAST_DISPLAY', 'secret-de-l-ecran'));

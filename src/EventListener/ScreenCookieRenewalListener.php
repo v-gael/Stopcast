@@ -11,11 +11,6 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 
-/**
- * Renvoie le cookie de l'écran, même secret et 400 jours de plus, sur chaque
- * réponse à un écran authentifié par lui : un écran qui tourne n'expire
- * jamais, sans date d'émission à garder en base.
- */
 #[AsEventListener]
 final readonly class ScreenCookieRenewalListener
 {

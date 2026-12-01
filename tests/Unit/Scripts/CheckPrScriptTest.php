@@ -8,10 +8,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Process\Process;
 
-/**
- * bin/check-pr, lancé comme le job « Titre de PR » de label-release-notes.yml :
- * titre et branches par l'environnement, tags sur l'entrée standard.
- */
 final class CheckPrScriptTest extends TestCase
 {
     private const array TAGS = ['v0.1.0', 'v0.2.0', 'v0.2.1', 'v0.10.0-rc.1', 'not-a-version'];

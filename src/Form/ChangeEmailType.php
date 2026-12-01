@@ -14,9 +14,6 @@ use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
 /**
- * Changement d'email du compte connecté : la nouvelle adresse, confirmée par
- * son mot de passe actuel.
- *
  * @extends AbstractType<array{newEmail: string, currentPassword: string}>
  */
 final class ChangeEmailType extends AbstractType

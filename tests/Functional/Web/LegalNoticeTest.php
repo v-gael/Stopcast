@@ -26,7 +26,6 @@ final class LegalNoticeTest extends WebTestCase
         self::assertSelectorTextContains('main', 'contact@gaelv.com');
         self::assertSelectorTextContains('main', 'OVH SAS');
         self::assertSelectorTextContains('main', 'Cloudflare, Inc.');
-        // Aucune session ouverte pour un simple visiteur.
         self::assertSame([], $client->getResponse()->headers->getCookies());
     }
 

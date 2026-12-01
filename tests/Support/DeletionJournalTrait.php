@@ -8,9 +8,6 @@ use App\Account\DeletionJournal;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
- * Journal des suppressions de compte d'un test : un fichier partagé par toute
- * la suite, vidé avant chaque test qui le lit.
- *
  * @phpstan-require-extends KernelTestCase
  */
 trait DeletionJournalTrait
@@ -39,9 +36,6 @@ trait DeletionJournalTrait
         return $path;
     }
 
-    /**
-     * Une ligne au format qu'écrit DeletionJournal::record().
-     */
     private function deletionJournalLine(int $id, \DateTimeImmutable $deletedAt, ?\DateTimeImmutable $createdAt = null): string
     {
         return json_encode([
@@ -51,9 +45,6 @@ trait DeletionJournalTrait
         ], \JSON_THROW_ON_ERROR);
     }
 
-    /**
-     * Ajoute des lignes telles quelles, par exemple pour simuler un journal abîmé.
-     */
     private function appendToDeletionJournal(string ...$lines): void
     {
         $path = $this->deletionJournalPath();
