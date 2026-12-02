@@ -210,7 +210,7 @@ services:
   # (bin/check-compose vérifie qu'elles restent égales). Le mot de passe passe
   # par \getenv, jamais sur une ligne de commande.
   exporter-role:
-    image: postgres:16-alpine@sha256:1758b87430847848ff5a71cbdd898c7a21e469166c3e25244940f05ea97800ad
+    image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
     logging: *logging
     mem_limit: 64m
     environment:
