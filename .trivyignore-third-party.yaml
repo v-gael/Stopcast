@@ -30,3 +30,12 @@ vulnerabilities:
   - id: CVE-2026-86144
     statement: libxml2 de postgres, XML inutilisé (image-vulnerabilities/05)
     expired_at: 2026-12-12
+
+  # OpenSSL (libcrypto3, libssl3) 3.5.9-r0 de postgres:16-alpine, corrigée en
+  # 3.5.9-r2, que l'image du jour ne livre pas encore. La faille touche la
+  # gestion de QUIC, que PostgreSQL n'utilise pas, et la base n'est joignable
+  # que depuis le réseau Docker de la pile. Suivi : ticket
+  # image-vulnerabilities/06 ; à retirer avec le nouveau digest.
+  - id: CVE-2026-124709
+    statement: OpenSSL de postgres, QUIC inutilisé (image-vulnerabilities/06)
+    expired_at: 2026-12-12
