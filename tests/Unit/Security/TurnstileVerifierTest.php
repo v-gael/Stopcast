@@ -20,10 +20,6 @@ final class TurnstileVerifierTest extends TestCase
 
     private const string TOKEN = 'XXXX.DUMMY.TOKEN.XXXX';
 
-    /**
-     * Un hôte de TRUSTED_HOSTS (.env) : la liste, statique dans Request,
-     * reste celle des tests du kernel lancés avant.
-     */
     private const string HOST = 'localhost';
 
     private const string CLIENT_IP = '203.0.113.7';
@@ -62,10 +58,6 @@ final class TurnstileVerifierTest extends TestCase
         self::assertSame(['secret' => self::SECRET, 'response' => self::TOKEN], $body);
     }
 
-    /**
-     * Un jeton obtenu sur un autre site, envoyé ici : Cloudflare le valide,
-     * mais pour l'hôte où le widget l'a délivré.
-     */
     public function testATokenIssuedForAnotherHostIsRefusedWithAWarning(): void
     {
         $response = self::siteverify(['success' => true, 'hostname' => 'piege.example', 'action' => TurnstileVerifier::ACTION_LOGIN]);
@@ -79,9 +71,6 @@ final class TurnstileVerifierTest extends TestCase
         self::assertStringNotContainsString(self::TOKEN, json_encode($record->toArray(), \JSON_THROW_ON_ERROR));
     }
 
-    /**
-     * Un jeton obtenu sur un autre formulaire du site ne sert pas ici.
-     */
     public function testATokenIssuedForAnotherFormIsRefusedWithAWarning(): void
     {
         $response = self::siteverify(['success' => true, 'hostname' => self::HOST, 'action' => TurnstileVerifier::ACTION_ACCESS_REQUEST]);
@@ -94,10 +83,6 @@ final class TurnstileVerifierTest extends TestCase
         self::assertSame(['hostname' => self::HOST, 'expected_hostname' => self::HOST, 'action' => TurnstileVerifier::ACTION_ACCESS_REQUEST, 'expected_action' => TurnstileVerifier::ACTION_LOGIN], $record->context);
     }
 
-    /**
-     * La clé secrète de test « toujours valide », celle du dev et des tests,
-     * renvoie le hostname example.com et aucune action.
-     */
     public function testTheTestSecretKeySkipsTheHostnameAndActionChecks(): void
     {
         $response = self::siteverify(['success' => true, 'hostname' => 'example.com']);
@@ -146,9 +131,6 @@ final class TurnstileVerifierTest extends TestCase
     }
 
     /**
-     * Une clé secrète fausse en prod refuse toutes les connexions : l'erreur
-     * remonte dans Sentry, avec les codes de Cloudflare et sans le jeton.
-     *
      * @param list<string> $errorCodes
      */
     #[DataProvider('reportedErrorCodes')]
@@ -179,10 +161,6 @@ final class TurnstileVerifierTest extends TestCase
         yield 'action illisible' => [self::siteverify(['success' => true, 'hostname' => self::HOST, 'action' => ['login']])];
     }
 
-    /**
-     * Cloudflare injoignable : les limites de débit restent la seule
-     * protection, le formulaire n'est pas bloqué.
-     */
     #[DataProvider('outages')]
     public function testAnOutageLetsTheTokenThroughWithAWarning(MockResponse $response): void
     {
@@ -204,9 +182,6 @@ final class TurnstileVerifierTest extends TestCase
         yield 'plus long que les 2048 caractères de Turnstile' => [str_repeat('a', 2049)];
     }
 
-    /**
-     * Sans JavaScript, le champ n'existe pas : ce n'est pas une panne.
-     */
     #[DataProvider('unusableTokens')]
     public function testAnUnusableTokenIsRefusedWithoutCallingCloudflare(?string $token): void
     {
@@ -219,9 +194,6 @@ final class TurnstileVerifierTest extends TestCase
         self::assertSame([], $this->logs->getRecords());
     }
 
-    /**
-     * Envoi d'un formulaire sur HOST, depuis CLIENT_IP par défaut.
-     */
     private function request(?string $token = self::TOKEN, ?string $clientIp = self::CLIENT_IP): Request
     {
         $parameters = null === $token ? [] : [TurnstileVerifier::RESPONSE_FIELD => $token];

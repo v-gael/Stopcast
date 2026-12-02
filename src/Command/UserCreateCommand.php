@@ -19,9 +19,6 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Validator\ConstraintViolationListInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
-/**
- * Crée un compte actif d'office, sans invitation : c'est l'accès de secours.
- */
 #[AsCommand(
     name: 'app:user:create',
     description: 'Crée un compte utilisateur, actif immédiatement',
@@ -96,9 +93,6 @@ class UserCreateCommand extends Command
         return Command::SUCCESS;
     }
 
-    /**
-     * Demandé deux fois sans l'afficher ; null si les deux saisies diffèrent.
-     */
     private function askPassword(SymfonyStyle $io): ?string
     {
         $password = $io->askHidden('Mot de passe') ?? '';

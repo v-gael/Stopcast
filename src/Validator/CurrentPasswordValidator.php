@@ -16,11 +16,6 @@ use Symfony\Component\Validator\ConstraintValidator;
 use Symfony\Component\Validator\Exception\ConstraintDefinitionException;
 use Symfony\Component\Validator\Exception\UnexpectedTypeException;
 
-/**
- * Vérifie le mot de passe comme UserPassword, après le limiteur du compte :
- * un mot de passe faux consomme un essai, un juste remet le compteur à zéro,
- * et plus aucun essai n'est vérifié une fois la limite atteinte.
- */
 final class CurrentPasswordValidator extends ConstraintValidator
 {
     public function __construct(
@@ -49,7 +44,6 @@ final class CurrentPasswordValidator extends ConstraintValidator
 
         $limiter = $this->currentPasswordLimiter->create($user->getUserIdentifier());
 
-        // consume(0) lit l'état sans consommer d'essai.
         if (0 === $limiter->consume(0)->getRemainingTokens()) {
             $this->logger->warning('Too many current password attempts for {account} on form {form}.', [
                 'account' => $user->getUserIdentifier(),

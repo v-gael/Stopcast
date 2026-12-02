@@ -7,17 +7,9 @@ namespace App\Display;
 use App\Dto\GtfsRt\NextPassage;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * Passages fictifs de l'aperçu, écrits ici et pas en base : les mêmes pour
- * toute configuration, de quoi remplir un écran complet. Lignes et destinations
- * sont génériques, sans lien avec un réseau réel. Seules les heures suivent
- * l'horloge, pour que l'écran annonce toujours les mêmes délais.
- */
 final readonly class SamplePassages
 {
     /**
-     * Ligne, couleur de fond, couleur du texte, destination, délai en minutes.
-     *
      * @var list<array{string, string, string, string, int}>
      */
     private const array PASSAGES = [
@@ -41,7 +33,6 @@ final readonly class SamplePassages
         $now = $this->clock->now();
 
         return array_map(
-            // Une demi-minute de plus : arrondi à la minute inférieure, le délai affiché est bien celui annoncé.
             static fn (array $passage): NextPassage => new NextPassage(
                 routeShortName: $passage[0],
                 routeColor: $passage[1],

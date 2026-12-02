@@ -25,8 +25,6 @@ final class DisplayConfigurationFactory extends PersistentObjectFactory
 
     protected function defaults(): array
     {
-        // On pioche parmi les VRAIS quais déjà importés via app:gtfs:import —
-        // jamais de quai fictif généré ici.
         $activeQuays = $this->quayRepository->findAllActive();
 
         if ([] === $activeQuays) {

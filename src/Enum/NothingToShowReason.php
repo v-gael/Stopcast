@@ -4,18 +4,12 @@ declare(strict_types=1);
 
 namespace App\Enum;
 
-/**
- * Pourquoi un dispositif n'a aucun quai à afficher, dans l'ordre des cas.
- */
 enum NothingToShowReason
 {
-    /** Aucune configuration. */
     case NoQuay;
 
-    /** Toutes les configurations sont masquées. */
     case AllHidden;
 
-    /** Toutes les configurations affichées ont un quai disparu du dernier import. */
     case AllQuaysGone;
 
     public function explanation(): string

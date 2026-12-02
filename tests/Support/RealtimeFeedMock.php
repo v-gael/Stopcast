@@ -16,21 +16,10 @@ use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
-/**
- * Client HTTP par défaut simulé en test (mock_response_factory) : le flux
- * GTFS-RT (GTFS_REALTIME_TRIP_UPDATES_URL) sert, pour chaque ligne en base,
- * deux passages à venir à chacun de ses quais, à l'heure de l'horloge. Toute
- * autre URL part sur le réseau, comme sans simulation. Sert les tests qui ne
- * remplacent pas http_client, dont les tests navigateur, dont le serveur est
- * un autre processus.
- */
 final readonly class RealtimeFeedMock
 {
     use NetworkResponseTrait;
 
-    /**
-     * Minutes d'attente des passages servis à chaque quai.
-     */
     private const array MINUTES = [3, 12];
 
     public function __construct(

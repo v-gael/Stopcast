@@ -69,9 +69,6 @@ final class PurgeCommandTest extends KernelTestCase
         }
     }
 
-    /**
-     * Dernière étape de la purge en panne : DataPurger lève cette erreur.
-     */
     private function breakThePurge(): \RuntimeException
     {
         $failure = new \RuntimeException('File des messages en échec illisible');

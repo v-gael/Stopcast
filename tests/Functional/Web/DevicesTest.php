@@ -59,14 +59,10 @@ final class DevicesTest extends WebTestCase
         self::assertSame(['Cuisine', 'Entrée', 'Salon'], $cards->each(static fn (Crawler $card): string => $card->filter('a')->text()));
         self::assertSame(\sprintf('/devices/%d/preview', $older->getId()), $cards->eq(2)->filter('iframe')->attr('src'));
         self::assertStringContainsString('grayscale', (string) $cards->eq(0)->filter('iframe')->attr('class'));
-        // Passages d'exemple sans mention : un visiteur ne doit pas croire l'appli en panne.
         self::assertSelectorNotExists('[data-sample-notice]');
     }
 
     /**
-     * Configurations : « affiché » ou « masqué », suivi de « disparu » si son
-     * quai a disparu du dernier import.
-     *
      * @return iterable<string, array{?string, bool, bool, list<string>, string, string}>
      */
     public static function cardStatusCases(): iterable
@@ -107,7 +103,6 @@ final class DevicesTest extends WebTestCase
 
     public function testListLoadsTheQuaysOfAllCardsTogether(): void
     {
-        // Un seul noyau : les requêtes se comptent sur le conteneur qui sert la page.
         $this->client->disableReboot();
         self::mockTime(self::NOW);
         $this->configure($this->deviceSeen('Écran 1', '-2 minutes'), deprecated: true);
@@ -405,7 +400,6 @@ final class DevicesTest extends WebTestCase
         $group = $crawler->filter('[role="group"][aria-labelledby="device_refreshInterval_label"]');
         self::assertSame(['30 s', '1 min', '2 min', '5 min', 'Autre'], $group->filter('button')->each(static fn (Crawler $button): string => $button->text()));
         self::assertSame(['30', '60', '120', '300'], $group->filter('button[data-value]')->each(static fn (Crawler $button): ?string => $button->attr('data-value')));
-        // Le champ nombre reste la donnée envoyée, et la seule commande sans JavaScript.
         self::assertSame(['number', '120'], [$crawler->filter('#device_refreshInterval')->attr('type'), $crawler->filter('#device_refreshInterval')->attr('value')]);
     }
 
@@ -537,10 +531,6 @@ final class DevicesTest extends WebTestCase
         $this->client->submit($crawler->selectButton('Enregistrer')->form($values));
     }
 
-    /**
-     * Dispositif de l'utilisateur, écran appairé ou non, dont le dernier
-     * contact date de ce décalage par rapport à l'horloge (null : jamais).
-     */
     private function deviceSeen(string $label, ?string $lastSeen, bool $paired = true, bool $active = true): Device
     {
         $now = new \DateTimeImmutable(self::NOW);
@@ -573,10 +563,6 @@ final class DevicesTest extends WebTestCase
         return $crawler->filter('main [data-device-card]')->each(static fn (Crawler $card): string => $card->filter('a')->text());
     }
 
-    /**
-     * Ajoute une configuration au dispositif, sur un quai commun, ou sur un
-     * quai à lui disparu du dernier import si « $deprecated ».
-     */
     private function configure(Device $device, ?string $label = null, int $position = 0, bool $active = true, bool $deprecated = false): void
     {
         $device = $this->reload($device);

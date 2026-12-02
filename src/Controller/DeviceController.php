@@ -33,15 +33,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[Route('/devices')]
 final class DeviceController extends AbstractController
 {
-    /**
-     * Dispositifs par page, le bloc d'ajout complétant la grille de trois colonnes.
-     */
     public const int PER_PAGE = 5;
 
-    /**
-     * La recherche ne sert qu'au-delà d'une page : en deçà, « q » est ignoré.
-     * Une page au-delà de la dernière renvoie vers la dernière.
-     */
     #[Route('', name: 'app_device_index', methods: ['GET'])]
     public function index(
         #[CurrentUser] User $user,
@@ -69,11 +62,6 @@ final class DeviceController extends AbstractController
         ]);
     }
 
-    /**
-     * « pair » porte le code d'un écran scanné par un compte sans dispositif :
-     * la création revient alors sur le choix du dispositif pour ce code. Ce
-     * n'est jamais une adresse de retour ; un code invalide est ignoré.
-     */
     #[Route('/new', name: 'app_device_new', methods: ['GET', 'POST'])]
     public function new(
         Request $request,
@@ -104,12 +92,6 @@ final class DeviceController extends AbstractController
         ]);
     }
 
-    /**
-     * Page ouverte en scannant le QR code d'un écran : choix du dispositif,
-     * puis le même appairage que la saisie du code sur la fiche. Le code n'est
-     * vérifié qu'à l'envoi : ouvrir l'adresse n'apprend rien sur sa validité.
-     * « device » présélectionne un dispositif, comme après sa création.
-     */
     #[Route('/pair', name: 'app_device_pair_scanned', methods: ['GET', 'POST'])]
     public function pairScanned(
         Request $request,
@@ -199,10 +181,6 @@ final class DeviceController extends AbstractController
         return $this->redirectToRoute('app_device_index', status: Response::HTTP_SEE_OTHER);
     }
 
-    /**
-     * Saisie du code affiché par un écran : l'écran reçoit son cookie à sa
-     * prochaine interrogation. Un écran déjà appairé est remplacé.
-     */
     #[Route('/{id}/pair', name: 'app_device_pair', requirements: ['id' => Requirement::DIGITS], methods: ['GET', 'POST'])]
     #[IsGranted(DeviceVoter::EDIT, 'device')]
     public function pair(Request $request, Device $device, ScreenPairing $screenPairing, QrCodeSvg $qrCodeSvg): Response
@@ -236,15 +214,6 @@ final class DeviceController extends AbstractController
         ]);
     }
 
-    /**
-     * Ordre de rotation envoyé par le glisser-déposer de la fiche : « order[] »
-     * reprend tous les identifiants de configuration du dispositif, dans le
-     * nouvel ordre. Un ordre qui ne correspond plus (changé dans un autre
-     * onglet) ne change rien : la fiche revient sur l'ordre enregistré. Le
-     * jeton CSRF est vérifié ici plutôt que par attribut : refusé, il ramène
-     * aussi sur la fiche avec un message, au lieu d'une page d'erreur rendue
-     * par Turbo à la place de la fiche.
-     */
     #[Route('/{id}/rotation', name: 'app_device_reorder', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
     #[IsGranted(DeviceVoter::EDIT, 'device')]
     public function reorder(Request $request, Device $device, EntityManagerInterface $entityManager): Response
@@ -271,9 +240,6 @@ final class DeviceController extends AbstractController
         return $redirect;
     }
 
-    /**
-     * L'écran appairé perd son accès et revient à l'écran d'appairage.
-     */
     #[Route('/{id}/unpair', name: 'app_device_unpair', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
     #[IsGranted(DeviceVoter::EDIT, 'device')]
     #[IsCsrfTokenValid(new Expression('"unpair-device-" ~ args["device"].getId()'))]
@@ -288,9 +254,6 @@ final class DeviceController extends AbstractController
     }
 
     /**
-     * Les configurations du dispositif désignées par ces identifiants, dans
-     * leur ordre ; null si l'un d'eux n'en désigne aucune.
-     *
      * @param array<mixed> $ids
      *
      * @return list<DisplayConfiguration>|null
@@ -318,9 +281,6 @@ final class DeviceController extends AbstractController
         return $order;
     }
 
-    /**
-     * Message d'erreur d'un appairage refusé, null s'il est accepté.
-     */
     private function pairingError(PairingConfirmation $confirmation, string $unknownCodeMessage): ?string
     {
         return match ($confirmation) {

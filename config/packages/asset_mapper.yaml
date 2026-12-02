@@ -1,6 +1,5 @@
 framework:
     asset_mapper:
-        # The paths to make available to the asset mapper.
         paths:
             - assets/
         missing_import_mode: strict
@@ -10,9 +9,6 @@ when@prod:
         asset_mapper:
             missing_import_mode: warn
 
-# Sans CSS compilée (CI), le bundle Tailwind sert app.css brut en test : son
-# @import "tailwindcss" ne correspond à aucun asset et ne doit pas faire échouer
-# le rendu des pages.
 when@test:
     framework:
         asset_mapper:

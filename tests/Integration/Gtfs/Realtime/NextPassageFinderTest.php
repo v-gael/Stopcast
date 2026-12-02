@@ -30,10 +30,6 @@ use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Zenstruck\Foundry\Attribute\ResetDatabase;
 
-/**
- * L'index des passages, rafraîchi par PassageIndexRefresher puis lu par
- * NextPassageFinder, comme realtime-worker et les écrans le font.
- */
 #[ResetDatabase]
 final class NextPassageFinderTest extends KernelTestCase
 {
@@ -62,10 +58,8 @@ final class NextPassageFinderTest extends KernelTestCase
         $entityManager->persist(new Trip('T2', $route, 'ZONE INDUSTRIELLE', 'S9'));
         $entityManager->persist(new Trip('T3', $route, 'CENTRE VILLE', 'S1'));
         $entityManager->persist(new Trip('T5', $route, null));
-        // Boucle : part de S1 (séquence 1) et y revient (séquence 19).
         $entityManager->persist(new Trip('T6', $route, 'BOUCLE', 'S1', 19));
         $entityManager->persist(new Trip('T7', $route, 'CENTRE VILLE', 'S1', 6));
-        // Boucle importée avant l'enregistrement de la séquence du terminus.
         $entityManager->persist(new Trip('T8', $route, 'BOUCLE', 'S1'));
         $entityManager->flush();
     }
@@ -104,12 +98,6 @@ final class NextPassageFinderTest extends KernelTestCase
         self::assertSame([self::at(5), self::at(10)], $this->timestampsOf($passages));
     }
 
-    /**
-     * Le flux liste le quai jusqu'au départ réel du bus, souvent après l'heure
-     * annoncée : le bus n'est pas passé. Relevé du 2026-11-22 : le D1 était
-     * encore listé à PATTON 34 s après son heure annoncée, et en est parti
-     * 45 s plus tard.
-     */
     public function testPassageOverdueButStillListedIsShown(): void
     {
         $passages = $this->passagesAtQuay([
@@ -120,10 +108,6 @@ final class NextPassageFinderTest extends KernelTestCase
         self::assertSame([self::at(-4), self::at(3)], $this->timestampsOf($passages));
     }
 
-    /**
-     * Relevé du 2026-11-22 : le D1, encore listé à PATTON après son heure,
-     * n'y est plus listé au rafraîchissement suivant.
-     */
     public function testOverduePassageLeavesWhenTheFeedNoLongerListsItsQuay(): void
     {
         $clock = self::fixedClock();
@@ -142,13 +126,6 @@ final class NextPassageFinderTest extends KernelTestCase
         self::assertSame([], $finder->forQuays([$this->quay])['S1']);
     }
 
-    /**
-     * Course pas encore partie, dont le bus finit sans doute la précédente :
-     * TCAT donne à ses premiers quais l'heure du flux lui-même, pas une
-     * prévision. Ses quais suivants ont de vraies heures. Relevé du
-     * 2026-11-22 : le D6 de 12 h 33 a eu cette heure sur ses 24 premiers quais
-     * pendant 11 minutes.
-     */
     public function testProvisionalTimesAtTheHeadOfATripNotYetStartedAreIgnored(): void
     {
         $passages = $this->nextPassageFinder(new MockHttpClient(self::feedResponse([
@@ -163,11 +140,6 @@ final class NextPassageFinderTest extends KernelTestCase
         self::assertSame([self::at(12)], $this->timestampsOf($passages['S1']));
     }
 
-    /**
-     * Trajet revenu dans le flux avec des heures figées. Relevé du
-     * 2026-11-22 : le D5 de 12 h 23 a disparu du flux à 12 h 26, puis y est
-     * revenu à 12 h 40, annoncé à 12 h 25.
-     */
     public function testTripBackInTheFeedWithFrozenTimesIsNotShown(): void
     {
         $passages = $this->passagesAtQuay([
@@ -177,9 +149,6 @@ final class NextPassageFinderTest extends KernelTestCase
         self::assertSame([], $passages);
     }
 
-    /**
-     * En cours de trajet, l'heure du flux veut dire que le bus arrive.
-     */
     public function testPassageAtTheFeedTimeOfATripUnderwayIsShown(): void
     {
         $passages = $this->passagesAtQuay([
@@ -270,7 +239,6 @@ final class NextPassageFinderTest extends KernelTestCase
 
     public function testCircularTripArrivalAtItsTerminusQuayIsNotShown(): void
     {
-        // Trajet en cours : seule l'arrivée au quai d'origine reste dans le flux.
         $passages = $this->passagesAtQuay([
             $this->tripUpdate('T6', [$this->departureAt('S2', 2, sequence: 10), $this->departureAt('S1', 5, sequence: 19)]),
         ]);
@@ -280,7 +248,6 @@ final class NextPassageFinderTest extends KernelTestCase
 
     public function testCircularTripPublishedWithDepartureAndArrivalIsShownOnce(): void
     {
-        // Relevé au moment du départ : le quai d'origine figure en séquences 1 et 19.
         $passages = $this->passagesAtQuay([
             $this->tripUpdate('T6', [$this->departureAt('S1', 1, sequence: 1), $this->departureAt('S1', 29, sequence: 19)]),
         ]);
@@ -291,7 +258,6 @@ final class NextPassageFinderTest extends KernelTestCase
     public function testCircularTripWhoseDepartureIsGoneShowsNothingAtItsTerminusQuay(): void
     {
         $passages = $this->passagesAtQuay([
-            // Bus parti : le flux ne liste plus son départ, seulement son retour.
             $this->tripUpdate('T6', [$this->departureAt('S1', 27, sequence: 19)]),
         ]);
 
@@ -435,7 +401,6 @@ final class NextPassageFinderTest extends KernelTestCase
         $canceled->getTripUpdate()?->getTrip()?->setScheduleRelationship(TripScheduleRelationship::CANCELED);
 
         $index = $this->passageIndexBuilder(new MockHttpClient(self::feedResponse([
-            // T3 se termine à S1 : seul son passage à S2 compte.
             $this->tripUpdate('T3', [$this->departureAt('S2', 2), $this->departureAt('S1', 6)]),
             $this->tripUpdate('T1', [$this->departureAt('S1', 5), $skipped, $this->departureAt('S3', -6)]),
             $this->tripUpdate('T5', [$this->departureAt('S1', 8), $this->departureAt('S2', 9)]),

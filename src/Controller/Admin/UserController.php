@@ -105,9 +105,6 @@ final class UserController extends AbstractController
         return $this->redirectToRoute('app_admin_user_index', status: Response::HTTP_SEE_OTHER);
     }
 
-    /**
-     * Supprimer son propre compte passe par « Mon compte », avec le mot de passe.
-     */
     #[Route('/{id}/delete', name: 'app_admin_user_delete', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
     #[IsCsrfTokenValid(new Expression('"delete-user-" ~ args["user"].getId()'))]
     public function delete(User $user, #[CurrentUser] User $currentUser, AccountDeleter $accountDeleter): Response
@@ -146,9 +143,6 @@ final class UserController extends AbstractController
         ]);
     }
 
-    /**
-     * En avertissement : il reste affiché jusqu'à « Fermer », car il demande un geste.
-     */
     private function addInvitationReminderFlash(): void
     {
         $this->addFlash('warning', \sprintf(

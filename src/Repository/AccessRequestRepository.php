@@ -32,10 +32,6 @@ class AccessRequestRepository extends ServiceEntityRepository
         return $this->findBy([], ['requestedAt' => 'DESC', 'id' => 'DESC']);
     }
 
-    /**
-     * Supprime la demande de cette adresse, s'il y en a une, sans flush :
-     * elle part avec l'écriture qui l'a rendue inutile.
-     */
     public function removeByEmail(string $email): void
     {
         $accessRequest = $this->findOneByEmail($email);
@@ -44,9 +40,6 @@ class AccessRequestRepository extends ServiceEntityRepository
         }
     }
 
-    /**
-     * @return int le nombre de demandes supprimées
-     */
     public function removeRequestedBefore(\DateTimeImmutable $requestedBefore): int
     {
         /** @var int $deleted */

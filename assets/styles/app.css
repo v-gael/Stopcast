@@ -1,8 +1,3 @@
-/*
- * Sources explicites plutôt que la détection automatique de Tailwind : elle
- * s'appuie sur .gitignore, absent de l'image de prod (.dockerignore), et
- * parcourrait alors vendor/ et var/.
- */
 @import "tailwindcss" source(none);
 @source "../../templates";
 @source "../../assets";
@@ -10,11 +5,6 @@
 
 @plugin "@tailwindcss/forms";
 
-/*
- * Police de la page d'affichage, pour le bloc « Nouvel écran » de la liste des
- * dispositifs, dessiné comme un écran. Le navigateur ne la télécharge que sur
- * une page qui s'en sert. Licence : assets/fonts/OFL.txt.
- */
 @font-face {
     font-family: "Roboto Condensed";
     src: url("../fonts/RobotoCondensed-Bold.ttf") format("truetype");
@@ -23,10 +13,6 @@
     font-display: swap;
 }
 
-/*
- * Focus clavier visible et contrasté sur tout élément interactif qui n'a pas
- * le sien : amber-700 fait 5:1 sur le blanc et le slate-50 des pages.
- */
 @layer base {
     :focus-visible {
         outline: 2px solid var(--color-amber-700);
@@ -34,11 +20,6 @@
     }
 }
 
-/*
- * Tom Select (choix du quai) aux couleurs des champs du thème de formulaire.
- * Le wrapper reprend les classes du <select> d'origine : la bordure passe sur
- * .ts-control seul.
- */
 @layer components {
     .ts-wrapper.single,
     .ts-wrapper.multi {
@@ -80,11 +61,6 @@
     }
 }
 
-/*
- * Ligne de rotation dont le quai a disparu : hachures, et message ancré au ⓘ
- * de sa ligne. Sans ancrage CSS, le message reste centré à l'écran (la marge
- * automatique, retirée par le preflight de Tailwind, est rétablie ici).
- */
 @layer components {
     .quay-deprecated {
         background: repeating-linear-gradient(135deg, var(--color-slate-100) 0 6px, var(--color-white) 6px 12px);
@@ -113,12 +89,6 @@
     }
 }
 
-/*
- * Glisser-déposer des quais (contrôleur rotation-sort). Les flèches ne servent
- * plus qu'au clavier : masquées, elles reviennent quand la ligne a le focus
- * clavier. La ligne saisie suit le pointeur, une place vide marque l'endroit
- * où elle sera posée.
- */
 @layer components {
     [data-rotation-sortable] [data-rotation-sort-target="item"] {
         cursor: grab;
@@ -126,17 +96,8 @@
         -webkit-touch-callout: none;
     }
 
-    /* Propriétés de sr-only écrites en clair : les tests servent app.css sans le compiler. */
     [data-rotation-sortable] [data-rotation-sort-target="item"]:not(:has(:focus-visible)) [data-rotation-arrows] {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-        border-width: 0;
+        @apply sr-only;
     }
 
     .rotation-lifted {
@@ -157,13 +118,7 @@
 
 }
 
-/*
- * Panneau de connexion de l'en-tête de la vitrine (layout/_login_panel.html.twig) :
- * un popover, donc dans la couche du dessus, placé sous le bouton « Se connecter »,
- * à droite de la colonne de 72rem (max-w-6xl) de l'en-tête.
- */
 @layer components {
-    /* Absolu et non fixe : l'en-tête n'est pas collant, le panneau défile avec lui. */
     .login-panel {
         position: absolute;
         inset: auto;
@@ -173,12 +128,6 @@
     }
 }
 
-/*
- * Vitrine (templates/home/) : fiches horaires papier, barres du signal « En
- * direct », et, dans « Comment ça marche », le bouton qui brille, le bouton
- * enfoncé et le curseur du champ en cours de saisie. Sans animation quand le
- * système demande de réduire les mouvements.
- */
 @layer components {
     .showcase-timetable {
         background: #f1e8d0 radial-gradient(#00000010 1px, transparent 1px) 0 0 / 5px 5px;
@@ -208,7 +157,6 @@
         animation: showcase-glow 1.1s ease-in-out infinite;
     }
 
-    /* Au clavier, contour du focus de tout le site (amber-700, 5:1 sur blanc), sans pulsation. */
     .showcase-glow:focus-visible {
         outline-color: var(--color-amber-700);
         animation: none;

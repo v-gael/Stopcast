@@ -15,10 +15,6 @@ use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-/**
- * Import du référentiel statique branché sur un serveur de flux simulé, avec
- * les fixtures GTFS de tests/Fixtures/Gtfs.
- */
 trait StaticFeedTrait
 {
     private const string STATIC_FEED_URL = 'https://example.test/gtfs-static.zip';
@@ -41,9 +37,6 @@ trait StaticFeedTrait
         );
     }
 
-    /**
-     * Archive d'un jeu de fixtures (null : le jeu par défaut), avec les validateurs donnés.
-     */
     private function staticFeedResponse(?string $etag = null, ?string $lastModified = null, ?string $case = null): MockResponse
     {
         $headers = [];

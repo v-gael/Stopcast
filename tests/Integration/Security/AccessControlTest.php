@@ -13,11 +13,6 @@ use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Http\AccessMapInterface;
 
-/**
- * Règles d'access_control lues telles que le firewall les applique. Aucune
- * page n'existe encore sous /admin : une requête HTTP y finirait en 404
- * avant le contrôle d'accès.
- */
 final class AccessControlTest extends KernelTestCase
 {
     /**
@@ -57,7 +52,6 @@ final class AccessControlTest extends KernelTestCase
     public static function publicPaths(): iterable
     {
         yield 'vitrine' => ['/'];
-        // Sans cookie, l'écran y reçoit l'écran d'appairage.
         yield "page d'affichage" => ['/display'];
     }
 

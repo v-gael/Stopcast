@@ -7,18 +7,10 @@ namespace App\Display\Pairing;
 use Endroid\QrCode\QrCode;
 use Endroid\QrCode\Writer\SvgWriter;
 
-/**
- * QR code en SVG à insérer dans la page : modules sombres sur un carré blanc
- * entouré de sa marge (quiet zone, quatre modules environ). Ni dimensions ni
- * style : la feuille de style de la page lui donne sa taille, et la CSP
- * n'autorise pas de style inline.
- */
 final readonly class QrCodeSvg
 {
-    /** Taille de référence du dessin, mise à l'échelle par son viewBox. */
     private const int SIZE = 300;
 
-    /** Marge blanche autour des modules, dans la même unité. */
     private const int MARGIN = 36;
 
     public function render(string $data): string

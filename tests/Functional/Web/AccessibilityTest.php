@@ -16,10 +16,6 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Zenstruck\Foundry\Attribute\ResetDatabase;
 
-/**
- * Points du WCAG 2.2 vérifiables dans le HTML rendu (voir docs/accessibilite.md) :
- * lien d'évitement, titres, champs reliés à leur libellé et à leurs erreurs.
- */
 #[ResetDatabase]
 final class AccessibilityTest extends WebTestCase
 {
@@ -56,7 +52,6 @@ final class AccessibilityTest extends WebTestCase
         $skipLink = $crawler->filter('body a')->first();
         self::assertSame('Aller au contenu', $skipLink->text());
         self::assertSame('#contenu', $skipLink->attr('href'));
-        // Masqué hors focus, visible au focus clavier.
         self::assertStringContainsString('sr-only', (string) $skipLink->attr('class'));
         self::assertStringContainsString('focus:not-sr-only', (string) $skipLink->attr('class'));
         self::assertCount(1, $crawler->filter('main#contenu'));
@@ -95,7 +90,6 @@ final class AccessibilityTest extends WebTestCase
     public function testSpacePagesHaveOneMainHeadingAndNoSkippedLevel(): void
     {
         $device = DeviceFactory::createOne(['owner' => $this->admin]);
-        // La section des demandes d'accès ajoute un niveau h2 à la liste des comptes.
         AccessRequestFactory::createOne();
         $this->client->loginUser($this->admin);
 
@@ -134,7 +128,6 @@ final class AccessibilityTest extends WebTestCase
         $crawler = $this->client->request('GET', strtr($path, ['%device%' => $device->getId(), '%user%' => $user->getId()]));
 
         self::assertResponseIsSuccessful();
-        // Le formulaire de connexion est dans le panneau de l'en-tête.
         $fields = $crawler->filter('main form, header form')->filter('input:not([type="hidden"]), select, textarea');
         self::assertGreaterThan(0, $fields->count());
         $fields->each(static function (Crawler $field) use ($crawler): void {
@@ -190,9 +183,6 @@ final class AccessibilityTest extends WebTestCase
         self::assertNull($crawler->filter('#change_password_currentPassword')->attr('aria-invalid'));
     }
 
-    /**
-     * Un seul h1 par page, et aucun niveau sauté en descendant (h2 puis h4).
-     */
     private function assertHeadingOutline(string $path): void
     {
         $crawler = $this->client->request('GET', $path);
@@ -207,8 +197,6 @@ final class AccessibilityTest extends WebTestCase
     }
 
     /**
-     * Identifiants référencés par « aria-describedby », chacun présent dans la page.
-     *
      * @return list<string>
      */
     private function describedBy(Crawler $crawler, Crawler $field): array

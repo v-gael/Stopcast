@@ -18,11 +18,6 @@ use SymfonyCasts\Bundle\ResetPassword\Controller\ResetPasswordControllerTrait;
 use SymfonyCasts\Bundle\ResetPassword\Exception\ResetPasswordExceptionInterface;
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
 
-/**
- * Choix du mot de passe depuis le lien d'invitation, qui active le compte.
- * Page publique. Le lien est une demande du bundle de réinitialisation : seul
- * l'état du compte distingue une invitation d'une réinitialisation.
- */
 #[Route('/invitation')]
 final class InvitationController extends AbstractController
 {
@@ -43,7 +38,6 @@ final class InvitationController extends AbstractController
         ?string $token = null,
     ): Response {
         if (null !== $token) {
-            // Le jeton passe en session et quitte l'URL, comme pour la réinitialisation.
             $this->storeTokenInSession($token);
 
             return $this->redirectToRoute('app_accept_invitation');
@@ -78,11 +72,9 @@ final class InvitationController extends AbstractController
             /** @var string $password */
             $password = $form->get('newPassword')->getData();
             $user->setPassword($passwordHasher->hashPassword($user, $password));
-            // L'activation ouvre la période d'activité du compte, sans session.
             $user->recordLogin($clock->now());
             $entityManager->flush();
 
-            // Le compte est actif : aucun de ses liens ne doit encore servir.
             $resetPasswordRequestRepository->removeRequests($user);
 
             $this->cleanSessionAfterReset();

@@ -24,11 +24,6 @@ use Symfony\Component\Panther\Client;
 use Symfony\Component\Panther\PantherTestCase;
 use Zenstruck\Foundry\Attribute\ResetDatabase;
 
-/**
- * Espace connecté dans Chrome, parcouru comme un administrateur le ferait :
- * aucune erreur de console ni violation CSP, et le JavaScript des pages
- * (Turbo, aperçu, autocomplétion) fonctionne.
- */
 #[Group('browser')]
 #[ResetDatabase]
 final class SpaceTest extends PantherTestCase
@@ -54,10 +49,6 @@ final class SpaceTest extends PantherTestCase
         $this->logInFromShowcase($this->client, self::EMAIL, UserFactory::DEFAULT_PASSWORD);
     }
 
-    /**
-     * Turbo remplace la page sans la recharger : la variable posée avant le
-     * clic survit. L'aperçu affiche les passages du flux simulé.
-     */
     public function testTurboVisitOpensTheDeviceWithItsPreview(): void
     {
         $this->visitWithCleanConsole($this->client, '/devices');
@@ -71,10 +62,6 @@ final class SpaceTest extends PantherTestCase
         $this->assertNoBrowserErrors($this->client, 'page du dispositif');
     }
 
-    /**
-     * Au clavier, les flèches masquées par le glisser-déposer reviennent avec
-     * le focus ; « Descendre » renvoie la page, que Turbo fusionne par morphing.
-     */
     public function testMovingAQuayWithTheKeyboardMorphsTheDevicePage(): void
     {
         $this->visitWithCleanConsole($this->client, $this->devicePath());
@@ -93,10 +80,6 @@ final class SpaceTest extends PantherTestCase
         $this->assertNoBrowserErrors($this->client, 'morphing de la page du dispositif');
     }
 
-    /**
-     * Glisser une ligne à la souris au-dessus de la première enregistre le
-     * nouvel ordre, que Turbo fusionne par morphing.
-     */
     public function testDraggingAQuayReordersTheDevicePage(): void
     {
         $this->visitWithCleanConsole($this->client, $this->devicePath());
@@ -119,10 +102,6 @@ final class SpaceTest extends PantherTestCase
         $this->assertNoBrowserErrors($this->client, 'glisser-déposer des quais');
     }
 
-    /**
-     * Après la saisie du code, la fiche suit l'appairage de l'écran sans
-     * recharger la page. L'écran est joué par des requêtes du même navigateur.
-     */
     public function testDeviceStateFollowsThePairingOfTheScreen(): void
     {
         $code = $this->visitWithCleanConsole($this->client, '/display')->filter('.pairing__code')->text();
@@ -142,9 +121,6 @@ final class SpaceTest extends PantherTestCase
         $this->assertNoBrowserErrors($this->client, "suivi de l'appairage");
     }
 
-    /**
-     * Tom Select remplace le champ, ouvre ses options et porte son CSS.
-     */
     public function testQuayAutocompleteOffersQuaysWithItsStyles(): void
     {
         $this->visitWithCleanConsole($this->client, '/display-configurations/new?device='.$this->device->getId());
@@ -152,8 +128,6 @@ final class SpaceTest extends PantherTestCase
         $this->client->waitFor('.ts-control');
         $this->client->getWebDriver()->findElement(WebDriverBy::cssSelector('.ts-control input'))->sendKeys('mai');
 
-        // Les options d'avant la recherche disparaissent quand sa réponse arrive :
-        // attendre cette réponse évite qu'une requête survive à la fin du test.
         $this->client->wait(10)->until(fn (): bool => ['MAIRIE → Centre-ville'] === $this->client->executeScript(
             'return [...document.querySelectorAll(".ts-dropdown [data-selectable]")].map((option) => option.textContent.trim());',
         ));
@@ -161,10 +135,6 @@ final class SpaceTest extends PantherTestCase
         $this->assertNoBrowserErrors($this->client, 'autocomplétion du quai');
     }
 
-    /**
-     * Le presse-papiers est simulé : Chrome headless refuse d'y écrire sans
-     * autorisation.
-     */
     public function testCopyButtonCopiesTheDisplayAddress(): void
     {
         $this->visitPairingPageWithCopyButton();
@@ -182,10 +152,6 @@ final class SpaceTest extends PantherTestCase
         $this->assertNoBrowserErrors($this->client, "copie de l'adresse");
     }
 
-    /**
-     * Un retour arrière restaure une copie de la page prise par Turbo, ici
-     * pendant que le bouton dit « Copié ».
-     */
     public function testCopyButtonComesBackToItsLabelFromARestoredPage(): void
     {
         $this->visitPairingPageWithCopyButton();
@@ -211,10 +177,6 @@ final class SpaceTest extends PantherTestCase
         $this->assertNoBrowserErrors($this->client, 'copie refusée');
     }
 
-    /**
-     * Le QR code prend sa taille de l'espace connecté, sans la feuille de
-     * style de l'écran d'appairage.
-     */
     public function testPairingPageSizesTheQrCode(): void
     {
         $this->visitWithCleanConsole($this->client, $this->devicePath().'/pair');
@@ -251,11 +213,6 @@ final class SpaceTest extends PantherTestCase
         return '/devices/'.$this->device->getId();
     }
 
-    /**
-     * Le dispositif de l'administrateur, avec deux quais desservis par une
-     * ligne : le flux simulé leur sert des passages, que l'index rafraîchi ici
-     * donne au serveur de test.
-     */
     private function deviceWithTwoQuays(): Device
     {
         $entityManager = $this->service(EntityManagerInterface::class);
@@ -280,8 +237,6 @@ final class SpaceTest extends PantherTestCase
         }
 
         $entityManager->flush();
-        // RealtimeFeedMock relit les quais de la ligne en base, pas dans
-        // l'unité de travail, où la ligne ne connaît pas encore ses quais.
         $entityManager->clear();
         $this->refreshPassageIndex();
 
@@ -289,8 +244,6 @@ final class SpaceTest extends PantherTestCase
     }
 
     /**
-     * Noms des quais de la rotation, dans l'ordre de la page.
-     *
      * @return list<string>
      */
     private function rotation(): array
@@ -301,9 +254,6 @@ final class SpaceTest extends PantherTestCase
         return array_values(array_filter($names, \is_string(...)));
     }
 
-    /**
-     * Passages affichés dans l'iframe d'aperçu, une fois chargée.
-     */
     private function passagesInPreview(): int
     {
         $driver = $this->client->getWebDriver();

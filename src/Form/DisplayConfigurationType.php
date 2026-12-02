@@ -16,9 +16,6 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\NotNull;
 
 /**
- * À la création, le dispositif est fixé par l'option « device » ; à l'édition,
- * c'est celui de la configuration. L'interrupteur « Affiché » vient en dernier.
- *
  * @extends AbstractType<DisplayConfiguration>
  */
 final class DisplayConfigurationType extends AbstractType
@@ -32,7 +29,6 @@ final class DisplayConfigurationType extends AbstractType
             ->add('quay', QuayAutocompleteField::class, [
                 'help' => 'Les destinations desservies aident à choisir le bon sens de circulation.',
                 'constraints' => [new NotNull(message: 'Choisissez un quai.')],
-                // Le quai actuel reste valide même s'il a disparu du dernier import.
                 'extra_options' => $editing ? ['kept_quay' => $configuration->getQuay()->getId()] : [],
             ])
             ->add('label', TextType::class, [
@@ -44,11 +40,7 @@ final class DisplayConfigurationType extends AbstractType
                 'label' => 'Affiché',
                 'help' => 'Masqué, le quai sort de la rotation sans être supprimé.',
                 'required' => false,
-                // Dessiné en interrupteur, comme dans la liste de rotation (templates/form/tailwind_layout.html.twig).
                 'block_prefix' => 'switch',
-                // À la création, rien à lire encore : affiché par défaut, comme
-                // l'entité. À l'édition, l'option doit manquer : même nulle, elle
-                // fige la case et remplace l'état lu dans la configuration.
                 ...($editing ? [] : ['data' => true]),
             ]);
     }
@@ -58,8 +50,6 @@ final class DisplayConfigurationType extends AbstractType
         $resolver->setDefaults([
             'data_class' => DisplayConfiguration::class,
             'device' => null,
-            // Le constructeur exige dispositif et quai : sans quai, pas d'objet,
-            // et la contrainte NotNull du champ signale le manque.
             'empty_data' => static function (FormInterface $form): ?DisplayConfiguration {
                 $device = $form->getConfig()->getOption('device');
                 $quay = $form->get('quay')->getData();

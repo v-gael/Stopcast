@@ -10,21 +10,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * Cookies de l'écran d'affichage : celui du dispositif (le secret de l'écran
- * appairé, 400 jours) et celui de la demande d'appairage en cours (le temps de
- * la session du navigateur).
- *
- * HttpOnly, SameSite=Strict, Path=/ ; préfixés « __Host- » en prod, comme le
- * cookie de remember-me. Secure dès que la requête arrive en HTTPS, comme le
- * réglage « cookie_secure: auto » des sessions : le navigateur de l'écran
- * (cog, WPE WebKit) refuse un cookie Secure reçu en HTTP, même sur localhost,
- * ce qui bloquerait l'appairage contre l'instance de dev. En prod, le site est
- * en HTTPS et le préfixe « __Host- » impose de toute façon Secure.
- */
 final readonly class DisplayCookies
 {
-    /** Durée de vie du cookie du dispositif, renouvelée à chaque réponse authentifiée : le maximum accepté par Chrome. */
     public const int SCREEN_LIFETIME_DAYS = 400;
 
     private string $screenName;

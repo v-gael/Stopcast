@@ -16,16 +16,10 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ObjectManager;
 use Psr\Log\LoggerInterface;
 
-/**
- * Chargées avec --append (make fixtures) pour garder le référentiel importé :
- * seuls les appareils, leurs configurations et le compte de développement,
- * qui les possède tous, sont remplacés.
- */
 final class AppFixtures extends Fixture
 {
     public const string DEV_DEVICE_LABEL = 'Écran de développement';
 
-    /** Identifiants documentés dans docs/developpement.md. */
     public const string DEV_USER_EMAIL = 'admin@stopcast.local';
 
     public const string DEV_USER_PASSWORD = 'stopcast-admin';
@@ -60,7 +54,6 @@ final class AppFixtures extends Fixture
             }
         }
 
-        // Créé en dernier : la liste des dispositifs commence par le plus récent.
         $this->loadDevDevice($manager, new Device($devUser, self::DEV_DEVICE_LABEL));
     }
 
@@ -75,11 +68,6 @@ final class AppFixtures extends Fixture
         $manager->clear();
     }
 
-    /**
-     * Recréé à chaque chargement : ses identifiants restent ceux de la documentation.
-     * Les autres comptes (app:user:create) sont conservés. Il possède tous les
-     * dispositifs de démonstration.
-     */
     private function replaceDevUser(ObjectManager $manager, User $devUser): void
     {
         if (!$manager instanceof EntityManagerInterface) {

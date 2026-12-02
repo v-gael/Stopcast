@@ -9,14 +9,6 @@ use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-/**
- * Signale un flux temps réel lisible dont aucun passage ne tombe sur un quai
- * connu : ses identifiants ne correspondent plus à ceux du GTFS importé, et
- * tous les écrans restent vides sans que le flux soit en panne. Comme
- * RealtimeFeedFailureLogger : un warning à chaque rafraîchissement de l'index,
- * et un error (remonté à Sentry) au plus une fois par quart d'heure, l'heure du
- * dernier gardée dans le pool realtime.cache.
- */
 final readonly class RealtimeFeedMismatchLogger
 {
     private const string MESSAGE = 'GTFS-RT feed matches no known quay.';
@@ -34,7 +26,7 @@ final readonly class RealtimeFeedMismatchLogger
     }
 
     /**
-     * @param list<string> $sampleStopIds quelques stop_id du flux, pour le contexte
+     * @param list<string> $sampleStopIds
      */
     public function log(int $passageCount, array $sampleStopIds): void
     {

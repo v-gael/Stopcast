@@ -12,10 +12,6 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\NotNull;
 
 /**
- * Choix du dispositif qui affichera l'écran dont le QR code a été scanné,
- * parmi ceux du compte (« devices »). Le code, dans l'adresse, est vérifié
- * par ScreenPairing.
- *
  * @extends AbstractType<array{device: ?Device}>
  */
 final class ScannedPairingType extends AbstractType

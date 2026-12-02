@@ -16,11 +16,6 @@ use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Zenstruck\Foundry\Attribute\ResetDatabase;
 
-/**
- * Demande d'accès d'un visiteur, depuis le bouton de la page d'accueil :
- * enregistrée en base et signalée par mail aux administrateurs, jamais au
- * visiteur.
- */
 #[ResetDatabase]
 final class AccessRequestTest extends WebTestCase
 {
@@ -62,7 +57,6 @@ final class AccessRequestTest extends WebTestCase
         $this->requestAccess(' Paul@Example.com ', 'Recommandé par Léa.');
 
         self::assertResponseRedirects('/demande-acces/envoyee');
-        // Un mail par administrateur activé : aucun ne voit l'adresse des autres.
         self::assertQueuedEmailCount(2);
         $emails = self::getMailerMessages();
         self::assertSame([['admin@stopcast.test'], ['autre-admin@stopcast.test']], array_map(
@@ -128,10 +122,6 @@ final class AccessRequestTest extends WebTestCase
         self::assertSame([], $this->accessRequestRows($this->requestsAsAdmin()));
     }
 
-    /**
-     * Même réponse qu'un email inconnu : la page ne dit pas qu'un compte
-     * existe. Rien n'est enregistré ni envoyé.
-     */
     public function testRequestForAnExistingAccountIsConfirmedButIgnored(): void
     {
         $this->requestAccess('paul@example.com');

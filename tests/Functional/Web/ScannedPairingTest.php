@@ -17,10 +17,6 @@ use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Zenstruck\Foundry\Attribute\ResetDatabase;
 
-/**
- * Appairage d'un écran par son QR code : le téléphone ouvre
- * /devices/pair?code=…, le propriétaire choisit le dispositif et appaire.
- */
 #[ResetDatabase]
 final class ScannedPairingTest extends WebTestCase
 {
@@ -38,8 +34,6 @@ final class ScannedPairingTest extends WebTestCase
     protected function setUp(): void
     {
         $this->client = self::createClient(server: ['HTTPS' => 'on']);
-        // Demandes d'appairage, compteur d'essais et session doivent survivre
-        // d'une requête à l'autre.
         $this->client->disableReboot();
 
         $this->clock = $this->mockClock('2026-11-04 08:00:00');
@@ -222,9 +216,6 @@ final class ScannedPairingTest extends WebTestCase
         self::assertResponseRedirects(\sprintf('/devices/%d', $device->getId()), 303);
     }
 
-    /**
-     * Valeur du bouton radio coché, null si aucun ne l'est.
-     */
     private function selectedDevice(mixed $field): ?string
     {
         self::assertInstanceOf(ChoiceFormField::class, $field);

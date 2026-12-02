@@ -14,13 +14,6 @@ use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\Mailer\MailerInterface;
 
-/**
- * Demandes d'accès des visiteurs : les enregistre et les signale par mail aux
- * administrateurs, puis les transforme en invitation. Rien ne part vers
- * l'adresse saisie avant l'invitation : le formulaire ne sert pas à écrire à
- * un tiers. Le visiteur reçoit la même réponse dans tous les cas, sans savoir
- * si un compte existe.
- */
 final readonly class AccessRequester
 {
     public function __construct(
@@ -33,10 +26,6 @@ final readonly class AccessRequester
     ) {
     }
 
-    /**
-     * Une adresse qui a déjà un compte est ignorée ; une adresse qui a déjà
-     * une demande la met à jour.
-     */
     public function request(string $email, ?string $message): void
     {
         if ($this->hasAccount($email)) {
@@ -56,23 +45,12 @@ final readonly class AccessRequester
         try {
             $this->entityManager->flush();
         } catch (UniqueConstraintViolationException) {
-            // Deux demandes simultanées de la même adresse : l'autre est
-            // enregistrée et a prévenu les administrateurs. Le gestionnaire
-            // d'entités est fermé : plus rien ne s'écrit dans cette requête.
             return;
         }
 
         $this->notifyAdmins($accessRequest);
     }
 
-    /**
-     * Invite l'adresse de la demande, avec le rôle Utilisateur ; l'invitation
-     * supprime la demande. Si un compte a été créé pour cette adresse depuis
-     * la demande (changement d'email, commande), la demande est seulement
-     * supprimée.
-     *
-     * @return bool false si un compte existait déjà
-     */
     public function invite(AccessRequest $accessRequest): bool
     {
         if ($this->hasAccount($accessRequest->getEmail())) {
@@ -92,9 +70,6 @@ final readonly class AccessRequester
         return $this->userRepository->loadUserByIdentifier($email) instanceof User;
     }
 
-    /**
-     * Un mail par administrateur : aucun ne voit l'adresse des autres.
-     */
     private function notifyAdmins(AccessRequest $accessRequest): void
     {
         foreach ($this->userRepository->findActiveAdminEmails() as $adminEmail) {

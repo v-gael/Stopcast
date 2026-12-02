@@ -10,9 +10,6 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
 /**
- * Saisie du code affiché par un écran à appairer. Le code est vérifié par
- * ScreenPairing, qui compte les saisies fausses.
- *
  * @extends AbstractType<array{code: string}>
  */
 final class PairScreenType extends AbstractType

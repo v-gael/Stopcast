@@ -17,10 +17,6 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
-/**
- * À lancer après la restauration d'une sauvegarde, app et worker arrêtés :
- * supprime de nouveau les comptes supprimés depuis la sauvegarde.
- */
 #[AsCommand(
     name: 'app:account:replay-deletions',
     description: 'Rejoue les suppressions de compte du journal après une restauration',
@@ -64,7 +60,6 @@ class ReplayDeletionsCommand extends Command
             if (null === $user) {
                 $missing[] = $entry->id;
             } elseif (!$entry->designates($user)) {
-                // Créé après la sauvegarde, sous un identifiant déjà utilisé.
                 $recreated[] = $entry->id;
             } else {
                 $toDelete[$entry->id] = $user;
@@ -77,7 +72,6 @@ class ReplayDeletionsCommand extends Command
             ['Lignes ignorées, date de création différente' => \count($recreated)],
         );
 
-        // Les identifiants seulement, jamais d'email : la sortie peut finir dans un log.
         if ($io->isVerbose()) {
             $this->listIds($io, 'Comptes à supprimer', array_keys($toDelete));
             $this->listIds($io, 'Comptes absents', $missing);
@@ -90,15 +84,12 @@ class ReplayDeletionsCommand extends Command
             return Command::SUCCESS;
         }
 
-        // En mode non interactif (runbook scripté), la question est passée.
         if ([] !== $toDelete && $input->isInteractive() && !$io->confirm(\sprintf('Supprimer %d comptes ?', \count($toDelete)), false)) {
             $io->warning('Rejeu annulé : aucun compte supprimé.');
 
             return Command::SUCCESS;
         }
 
-        // Tout ou rien : après un échec, la base reste celle de la sauvegarde
-        // et la commande se relance.
         $this->entityManager->wrapInTransaction(function () use ($toDelete): void {
             foreach ($toDelete as $user) {
                 $this->accountDeleter->replay($user);

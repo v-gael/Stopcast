@@ -11,8 +11,6 @@ use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\FormBuilderInterface;
 
 /**
- * Choix d'un nouveau mot de passe depuis le lien reçu par email, deux fois.
- *
  * @extends AbstractType<array{newPassword: string}>
  */
 final class ResetPasswordType extends AbstractType

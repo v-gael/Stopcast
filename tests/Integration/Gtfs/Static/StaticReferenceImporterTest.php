@@ -244,9 +244,6 @@ final class StaticReferenceImporterTest extends KernelTestCase
         return $trips;
     }
 
-    /**
-     * @param string|null $case jeu de fixtures (null : le jeu par défaut)
-     */
     private function importFeed(?string $case = null): void
     {
         $this->importer(new MockHttpClient(new MockResponse($this->staticFeedArchive($case))))->import();

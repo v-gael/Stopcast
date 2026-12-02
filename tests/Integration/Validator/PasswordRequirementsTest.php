@@ -14,13 +14,8 @@ use Symfony\Component\Validator\ConstraintValidatorFactory;
 use Symfony\Component\Validator\Validation;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-/**
- * Le contrôle de fuite est désactivé dans le conteneur de test : le validateur
- * est donc assemblé ici, actif, devant une API Have I Been Pwned simulée.
- */
 final class PasswordRequirementsTest extends TestCase
 {
-    /** Son empreinte SHA-1 est 5787A4C1F134B100C54E83DCBEFE4A0295B51F05. */
     private const string PASSWORD = 'motdepasse123!';
 
     private const string LEAKED_HASH_SUFFIX = '4C1F134B100C54E83DCBEFE4A0295B51F05';

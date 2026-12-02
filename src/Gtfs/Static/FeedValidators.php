@@ -6,10 +6,6 @@ namespace App\Gtfs\Static;
 
 use Symfony\Contracts\HttpClient\ResponseInterface;
 
-/**
- * ETag et Last-Modified d'un fichier de flux : renvoyés au serveur, ils lui
- * permettent de répondre 304 quand le fichier n'a pas changé.
- */
 final readonly class FeedValidators
 {
     public function __construct(

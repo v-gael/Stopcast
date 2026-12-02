@@ -6,20 +6,10 @@ namespace App\Tests\Support;
 
 use Symfony\Component\HttpClient\Response\MockResponse;
 
-/**
- * Client github.client simulé en test, celui d'asset_mapper : garde l'URL et
- * l'en-tête Authorization de chaque requête. L'API GitHub répond une liste
- * d'advisories vide ; toute autre URL part sur le réseau, comme sans
- * simulation : importmap:install télécharge les paquets par ce client, et
- * tourne en environnement de test dans la CI.
- */
 final class GithubApiMock
 {
     use NetworkResponseTrait;
 
-    /**
-     * Le jeton de GITHUB_ADVISORIES_TOKEN dans .env.test.
-     */
     public const string TOKEN = 'github-advisories-test-token';
 
     private const string API_URL = 'https://api.github.com/';
@@ -51,9 +41,6 @@ final class GithubApiMock
         return $this->networkResponse($method, $url, $options);
     }
 
-    /**
-     * Répond 404 à toute URL hors de l'API GitHub, sans le réseau.
-     */
     public function goOffline(): void
     {
         $this->offline = true;

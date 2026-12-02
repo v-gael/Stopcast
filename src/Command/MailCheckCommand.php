@@ -15,11 +15,6 @@ use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Scheduler\Attribute\AsCronTask;
 
-/**
- * Lancée chaque mois par le worker : Brevo désactive une clé SMTP restée
- * 90 jours sans envoi réussi. Le mail part directement par le transport, sans
- * la file, pour que le ping ne parte que si Brevo l'a accepté.
- */
 #[AsCommand(
     name: 'app:mail:check',
     description: 'Envoie un mail de contrôle pour garder la clé SMTP active',

@@ -12,8 +12,6 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
- * Rôle d'un compte, seul champ qu'un administrateur modifie : l'email ne change pas.
- *
  * @extends AbstractType<User>
  */
 final class UserRoleType extends AbstractType

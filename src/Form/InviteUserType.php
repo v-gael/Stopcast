@@ -13,9 +13,6 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
- * Email et rôle d'une personne à inviter. Le compte n'existe qu'à la
- * soumission : l'email ne se modifie pas ensuite, il passe au constructeur.
- *
  * @extends AbstractType<User>
  */
 final class InviteUserType extends AbstractType
@@ -26,7 +23,6 @@ final class InviteUserType extends AbstractType
             'label' => 'Email',
             'priority' => 1,
             'empty_data' => '',
-            // Fixé par le constructeur : ne jamais le réécrire.
             'setter' => static function (): void {},
         ]);
         $builder->get('role')->setData(Role::User);

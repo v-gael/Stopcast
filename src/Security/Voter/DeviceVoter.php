@@ -11,8 +11,6 @@ use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
 /**
- * Un dispositif n'est accessible qu'à son propriétaire, administrateurs compris.
- *
  * @extends Voter<string, Device>
  */
 final class DeviceVoter extends Voter

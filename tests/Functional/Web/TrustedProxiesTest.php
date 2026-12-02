@@ -11,10 +11,6 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Zenstruck\Foundry\Attribute\ResetDatabase;
 
-/**
- * IP du client derrière un proxy (TRUSTED_PROXIES), vue par la limite d'essais
- * à la connexion : 5 échecs par identifiant + IP.
- */
 #[ResetDatabase]
 final class TrustedProxiesTest extends WebTestCase
 {
@@ -24,7 +20,6 @@ final class TrustedProxiesTest extends WebTestCase
 
     private const string WRONG_PASSWORD = 'mauvais-mot-de-passe';
 
-    // Adresse du client de test (REMOTE_ADDR), ici le proxy.
     private const string PROXY = '127.0.0.1';
 
     private KernelBrowser $client;
@@ -41,8 +36,6 @@ final class TrustedProxiesTest extends WebTestCase
     protected function tearDown(): void
     {
         $_ENV['TRUSTED_PROXIES'] = $_SERVER['TRUSTED_PROXIES'] = $this->trustedProxies;
-        // La configuration des proxys est statique : le noyau ne la remet pas
-        // à zéro quand TRUSTED_PROXIES est vide.
         Request::setTrustedProxies([], 0);
 
         parent::tearDown();
@@ -83,16 +76,11 @@ final class TrustedProxiesTest extends WebTestCase
         self::assertResponseRedirects('/');
     }
 
-    /**
-     * Le noyau lit TRUSTED_PROXIES à son démarrage, donc avant le client.
-     */
     private function createClientWithTrustedProxies(string $trustedProxies): void
     {
         $_ENV['TRUSTED_PROXIES'] = $_SERVER['TRUSTED_PROXIES'] = $trustedProxies;
 
         $this->client = self::createClient();
-        // Le compteur vit en mémoire dans le conteneur : il doit survivre
-        // d'une requête à l'autre.
         $this->client->disableReboot();
 
         UserFactory::createOne(['email' => self::EMAIL]);

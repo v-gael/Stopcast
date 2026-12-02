@@ -11,9 +11,6 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Zenstruck\Foundry\Attribute\ResetDatabase;
 
-/**
- * Demande de changement d'email depuis « Mon compte ».
- */
 #[ResetDatabase]
 final class AccountEmailChangeRequestTest extends WebTestCase
 {
@@ -32,7 +29,6 @@ final class AccountEmailChangeRequestTest extends WebTestCase
     protected function setUp(): void
     {
         $this->client = self::createClient();
-        // Les compteurs vivent en mémoire dans le conteneur.
         $this->client->disableReboot();
 
         $this->user = UserFactory::createOne(['email' => self::EMAIL]);

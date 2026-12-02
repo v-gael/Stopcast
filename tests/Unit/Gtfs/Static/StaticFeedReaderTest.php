@@ -196,17 +196,13 @@ final class StaticFeedReaderTest extends TestCase
         new StaticFeedReader()->read($this->archive(overrides: ['trips.txt' => '']));
     }
 
-    /**
-     * Les fixtures d'un cas ne contiennent que les fichiers qui diffèrent :
-     * les autres viennent des fixtures de base.
-     */
     private function read(?string $case = null): StaticFeed
     {
         return new StaticFeedReader()->read($this->archive($case));
     }
 
     /**
-     * @param array<string, string|null> $overrides contenu par fichier, null pour l'omettre
+     * @param array<string, string|null> $overrides
      */
     private function archive(?string $case = null, array $overrides = []): string
     {

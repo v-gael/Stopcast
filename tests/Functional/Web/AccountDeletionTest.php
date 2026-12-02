@@ -135,9 +135,6 @@ final class AccountDeletionTest extends WebTestCase
         ]));
     }
 
-    /**
-     * @return int l'identifiant du dispositif
-     */
     private function createDeviceWithConfiguration(User $owner): int
     {
         $device = DeviceFactory::createOne(['owner' => $owner]);

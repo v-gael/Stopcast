@@ -14,10 +14,6 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
  */
 trait AppLogsTrait
 {
-    /**
-     * Journal du canal app pendant la suite du test (jusqu'au prochain
-     * redémarrage du noyau).
-     */
     private function appLogs(): TestHandler
     {
         $logger = self::getContainer()->get(LoggerInterface::class);

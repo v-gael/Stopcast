@@ -57,9 +57,6 @@ final class TripUpdatesFeedTest extends TestCase
         yield 'timestamp dans le futur' => [self::at(10)];
     }
 
-    /**
-     * Un corps décodé, s'il est frais.
-     */
     private function freshFeed(string $raw): FeedMessage
     {
         $tripUpdatesFeed = $this->feed();

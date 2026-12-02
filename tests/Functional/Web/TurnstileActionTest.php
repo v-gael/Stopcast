@@ -14,13 +14,6 @@ use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Zenstruck\Foundry\Attribute\ResetDatabase;
 
-/**
- * L'action que le serveur attend est celle que le gabarit donne au widget.
- * La clé secrète de test de .env saute ce contrôle : le vérificateur est
- * remplacé par un autre, sur une clé réelle, dont siteverify valide le jeton
- * pour l'action rendue dans la page. Un formulaire dont les deux actions
- * divergent refuse alors l'envoi.
- */
 #[ResetDatabase]
 final class TurnstileActionTest extends WebTestCase
 {
@@ -35,7 +28,6 @@ final class TurnstileActionTest extends WebTestCase
     protected function setUp(): void
     {
         $this->client = self::createClient();
-        // Le vérificateur remplacé doit survivre d'une requête à l'autre.
         $this->client->disableReboot();
         UserFactory::createOne(['email' => self::EMAIL]);
     }
@@ -70,11 +62,6 @@ final class TurnstileActionTest extends WebTestCase
         self::assertSame(1, $this->siteverify->getRequestsCount());
     }
 
-    /**
-     * Remplace le vérificateur par un vérificateur sur une clé réelle, dont
-     * siteverify valide tout jeton pour l'hôte du client de test et l'action
-     * du widget de la page.
-     */
     private function validateTokensForTheActionRenderedOn(string $page, string $form): void
     {
         $crawler = $this->client->request('GET', $page);

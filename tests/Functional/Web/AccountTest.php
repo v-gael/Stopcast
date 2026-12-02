@@ -23,7 +23,6 @@ final class AccountTest extends WebTestCase
 
     private const string NEW_PASSWORD = 'nouveau-mot-de-passe-1';
 
-    /** Empreinte SHA-1 de NEW_PASSWORD, sans les 5 caractères envoyés à l'API. */
     private const string NEW_PASSWORD_HASH_SUFFIX = '73C7DB578755080D889C907D7B33ABF2C34';
 
     private KernelBrowser $client;
@@ -124,9 +123,6 @@ final class AccountTest extends WebTestCase
         ]));
     }
 
-    /**
-     * Se déconnecte puis se reconnecte depuis la vitrine.
-     */
     private function assertCanLogInWith(string $password): void
     {
         $this->logOut();

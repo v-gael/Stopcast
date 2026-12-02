@@ -1,10 +1,8 @@
-{# État résumé d'un dispositif et dernier contact de son écran, communs à la liste et à la fiche. #}
 
 {% macro last_seen(device) %}
     {{- device.lastSeenAt ? device.lastSeenAt|date('d/m/Y à H:i') : 'Jamais' -}}
 {% endmacro %}
 
-{# Pastille et libellé de l'état. #}
 {% macro status(device, class = '') %}
     {% set status = device_status(device) %}
     {% set colors = {
@@ -20,7 +18,6 @@
     </span>
 {% endmacro %}
 
-{# Ce qui explique l'état, en une phrase. #}
 {% macro status_detail(device) %}
     {% set status = device_status(device) %}
     {%- if status is same as enum('App\\Enum\\DeviceStatus').Disabled -%}

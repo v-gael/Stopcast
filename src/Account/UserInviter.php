@@ -13,11 +13,6 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\MailerInterface;
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelper;
 
-/**
- * Crée un compte en attente et envoie à l'invité le lien pour choisir son
- * mot de passe. Le lien est une demande de réinitialisation du bundle, plus
- * longue que celle de « Mot de passe oublié ».
- */
 final readonly class UserInviter
 {
     public const int INVITATION_LIFETIME = 86400;
@@ -26,7 +21,6 @@ final readonly class UserInviter
 
     public function __construct(
         private EntityManagerInterface $entityManager,
-        // La classe plutôt que l'interface : seule elle accepte une durée par lien (l'interface l'aura en 2.0).
         #[Autowire(service: 'symfonycasts.reset_password.helper')]
         private ResetPasswordHelper $resetPasswordHelper,
         private MailerInterface $mailer,
@@ -35,10 +29,6 @@ final readonly class UserInviter
     ) {
     }
 
-    /**
-     * La demande d'accès de la même adresse, s'il y en a une, est supprimée :
-     * elle a reçu sa réponse.
-     */
     public function invite(User $user): void
     {
         $this->assertPending($user);
@@ -50,10 +40,6 @@ final readonly class UserInviter
         $this->sendInvitation($user);
     }
 
-    /**
-     * Nouveau lien pour un compte en attente. Supprimer ses demandes en cours
-     * invalide l'ancien lien et lève le throttling du bundle (1 h).
-     */
     public function resend(User $user): void
     {
         $this->assertPending($user);
@@ -81,7 +67,6 @@ final readonly class UserInviter
             ->textTemplate('email/invitation.txt.twig')
             ->context([
                 'invitationToken' => $invitationToken,
-                // « 24 heures » : la traduction du bundle dirait « 1 jour ».
                 'lifetimeInHours' => self::INVITATION_LIFETIME_IN_HOURS,
             ])
         );

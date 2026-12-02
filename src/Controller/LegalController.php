@@ -8,9 +8,6 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-/**
- * Pages légales et sources des données : des pages statiques, publiques.
- */
 final class LegalController extends AbstractController
 {
     #[Route('/mentions-legales', name: 'app_legal_notice', methods: ['GET'])]
@@ -31,9 +28,6 @@ final class LegalController extends AbstractController
         return $this->render('legal/privacy.html.twig');
     }
 
-    /**
-     * Attribution des données GTFS exigée par leur licence (ODbL).
-     */
     #[Route('/sources', name: 'app_data_sources', methods: ['GET'])]
     public function dataSources(): Response
     {

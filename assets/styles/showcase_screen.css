@@ -1,14 +1,8 @@
-/*
- * Écran de la vitrine (templates/showcase/screen.html.twig) : les états du
- * parcours « Comment ça marche » qui précèdent l'appairage, dans les couleurs
- * de la page d'affichage (display.css, liée avant).
- */
 
 .showcase-panel {
     height: 100%;
 }
 
-/* Écran allumé, navigateur ouvert : la barre d'adresse en haut, un mot au centre. */
 .showcase-panel[data-panel="idle"],
 .showcase-panel[data-panel="url"] {
     display: flex;

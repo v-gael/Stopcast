@@ -20,8 +20,6 @@ class DisplayConfigurationRepository extends ServiceEntityRepository
     }
 
     /**
-     * Les configurations actives d'un dispositif dans l'ordre de rotation.
-     *
      * @return DisplayConfiguration[]
      */
     public function findActiveByDeviceOrderedByPosition(Device $device): array

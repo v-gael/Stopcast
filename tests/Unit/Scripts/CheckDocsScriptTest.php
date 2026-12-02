@@ -9,10 +9,6 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 
-/**
- * bin/check-docs, lancé comme bin/check le lance, sur un petit dépôt git
- * temporaire : ses fichiers sont ceux que liste git, suivis ou non ignorés.
- */
 final class CheckDocsScriptTest extends TestCase
 {
     private string $repository;

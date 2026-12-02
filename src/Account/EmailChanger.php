@@ -17,11 +17,6 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
-/**
- * Changement d'email d'un compte : une demande envoie à la nouvelle adresse
- * un lien signé, qui applique le changement une fois confirmé. Rien n'est
- * stocké : le lien porte tout ce qu'il faut pour se vérifier.
- */
 final readonly class EmailChanger
 {
     private const string LINK_LIFETIME = 'PT1H';
@@ -40,14 +35,10 @@ final readonly class EmailChanger
     }
 
     /**
-     * @return string la nouvelle adresse, normalisée
-     *
      * @throws EmailChangeRefusedException
      */
     public function request(User $user, string $newEmail): string
     {
-        // Avant les contrôles d'adresse : un compte connecté ne teste pas sans
-        // limite quelles adresses ont un compte.
         if (!$this->requestLimiter->create((string) $user->getId())->consume()->isAccepted()) {
             throw new EmailChangeRefusedException('Trop de demandes. Réessayez plus tard.');
         }
@@ -72,14 +63,6 @@ final readonly class EmailChanger
         return $newEmail;
     }
 
-    /**
-     * Le changement que porte ce lien, s'il est encore applicable : lien
-     * intact et non expiré, compte toujours à l'adresse d'origine, nouvelle
-     * adresse toujours libre.
-     *
-     * @param string $signedUri URI complète du lien reçu, signature comprise
-     * @param string $token     son jeton
-     */
     public function pendingChange(string $signedUri, string $token): ?PendingEmailChange
     {
         if (!$this->uriSigner->check($signedUri)) {
@@ -98,13 +81,6 @@ final readonly class EmailChanger
         return $this->userRepository->loadUserByIdentifier($newEmail) instanceof User ? null : new PendingEmailChange($user, $newEmail);
     }
 
-    /**
-     * Applique le changement. Les liens de réinitialisation du mot de passe
-     * déjà envoyés partent avec l'ancienne adresse : ils ne doivent pas
-     * survivre à un changement fait parce que cette boîte est compromise.
-     *
-     * @return bool false si l'adresse vient d'être prise par une autre requête
-     */
     public function confirm(PendingEmailChange $change): bool
     {
         $user = $change->user;
@@ -117,7 +93,6 @@ final readonly class EmailChanger
                 $this->resetPasswordRequestRepository->removeRequests($user);
             });
         } catch (UniqueConstraintViolationException) {
-            // La session du compte s'enregistre encore à la fin de la requête.
             $user->changeEmail($oldEmail);
 
             return false;
@@ -143,10 +118,6 @@ final readonly class EmailChanger
         return $this->uriSigner->sign($url, new \DateInterval(self::LINK_LIFETIME));
     }
 
-    /**
-     * L'empreinte de l'adresse actuelle rend le lien à usage unique, sans
-     * montrer cette adresse à qui reçoit le lien.
-     */
     private function token(User $user, string $newEmail): string
     {
         $payload = json_encode([$user->getId(), $newEmail, $this->fingerprint($user->getEmail())], \JSON_THROW_ON_ERROR);

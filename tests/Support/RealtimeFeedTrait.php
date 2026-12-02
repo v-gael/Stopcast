@@ -28,17 +28,10 @@ use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpClient\MockHttpClient;
 
-/**
- * Index des passages construit sur un flux temps réel simulé, sans appel
- * réseau, à une heure fixée, et gardé en mémoire.
- */
 trait RealtimeFeedTrait
 {
     use RealtimeFeedMessageTrait;
 
-    /**
-     * Lecteur d'un index rafraîchi une fois sur ce flux.
-     */
     private function nextPassageFinder(MockHttpClient $httpClient, int $limit = DisplayPage::PASSAGES_PER_SCREEN, ?MockClock $clock = null): NextPassageFinder
     {
         $clock ??= self::fixedClock();
@@ -103,8 +96,6 @@ trait RealtimeFeedTrait
     }
 
     /**
-     * TripUpdate d'un trajet de la ligne $routeId, avec ses passages.
-     *
      * @param StopTimeUpdate[] $stopTimeUpdates
      */
     private function tripUpdate(string $tripId, array $stopTimeUpdates, string $routeId = 'R1'): FeedEntity
@@ -115,9 +106,6 @@ trait RealtimeFeedTrait
                 ->setStopTimeUpdate($stopTimeUpdates));
     }
 
-    /**
-     * Départ du quai $stopId dans $minutes minutes, avec sa stop_sequence si elle est donnée.
-     */
     private function departureAt(string $stopId, int $minutes, ?int $sequence = null): StopTimeUpdate
     {
         $stopTimeUpdate = new StopTimeUpdate()

@@ -1,12 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
 
-/*
- * Panneau de connexion de l'en-tête de la vitrine (layout/_login_panel.html.twig),
- * un popover natif. Il s'ouvre seul quand le serveur le demande (« open » : échec
- * de connexion, visiteur renvoyé vers la connexion) et ne crée le widget
- * Turnstile qu'à la première ouverture : les pages publiques ne chargent pas le
- * script de Cloudflare pour un visiteur qui ne se connecte pas.
- */
 export default class extends Controller {
     static targets = ['captcha'];
 
@@ -37,7 +30,6 @@ export default class extends Controller {
         }
     }
 
-    // La page gardée par Turbo (retour arrière) revient panneau fermé, sans widget ni réouverture.
     #resetForCache() {
         if (this.element.matches(':popover-open')) {
             this.element.hidePopover();

@@ -55,10 +55,6 @@ final class LegalPrivacyTest extends WebTestCase
         }
     }
 
-    /**
-     * Cloudflare utilise aussi les signaux du captcha pour son propre compte :
-     * la page le dit, avec un lien vers sa politique Turnstile.
-     */
     public function testPrivacyPolicyStatesCloudflaresOwnUseOfTheCaptchaSignals(): void
     {
         $client = self::createClient();

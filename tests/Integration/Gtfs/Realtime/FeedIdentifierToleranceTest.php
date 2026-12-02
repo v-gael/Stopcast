@@ -23,12 +23,6 @@ use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Zenstruck\Foundry\Attribute\ResetDatabase;
 
-/**
- * Depuis le 2026-11-20, le flux temps réel de TCAT ne reprend plus les
- * identifiants de son référentiel : `PAt01` pour le quai `0:PAt01`, `C2026456`
- * pour les trajets `PS : Lu Ma Je VeC2026456` et `PS : MeC2026456`. L'index
- * retrouve les deux formes, l'identifiant exact d'abord.
- */
 #[ResetDatabase]
 final class FeedIdentifierToleranceTest extends KernelTestCase
 {
@@ -48,10 +42,8 @@ final class FeedIdentifierToleranceTest extends KernelTestCase
             $entityManager->persist(new Quay($gtfsStopId, $gtfsStopId, 48.29, 4.06, 'P1'));
         }
 
-        // Les variantes d'une même course, une par service, vont au même terminus.
         $entityManager->persist(new Trip('PS : Lu Ma Je VeC2026456', $route, 'CENTRE ADMINISTRATIF', '0:CAD01', 12));
         $entityManager->persist(new Trip('PS : MeC2026456', $route, 'CENTRE ADMINISTRATIF', '0:CAD01', 12));
-        // Variantes en désaccord : aucune n'est retenue.
         $entityManager->persist(new Trip('PS : Lu Ma Je VeC2026999', $route, 'CENTRE ADMINISTRATIF', '0:CAD01', 12));
         $entityManager->persist(new Trip('PS : MeC2026999', $route, 'CRENEY CHATAIGNIER', '0:PAt01', 9));
         $entityManager->flush();
@@ -181,9 +173,6 @@ final class FeedIdentifierToleranceTest extends KernelTestCase
     }
 
     /**
-     * Les stop_id de l'index, triés. PHP change une clé numérique (`30000`)
-     * en entier : la lecture par stop_id n'en dépend pas, la comparaison si.
-     *
      * @param array<array-key, mixed> $index
      *
      * @return list<string>

@@ -52,7 +52,6 @@ final class LoginTest extends WebTestCase
         $crawler = $this->client->followRedirect();
         self::assertSelectorTextContains('#connexion [role="alert"]', 'Identifiants invalides.');
         self::assertSame(self::EMAIL, $crawler->filter('input[name="_username"]')->attr('value'));
-        // Le panneau de l'en-tête se rouvre seul sur l'erreur.
         self::assertSame('true', $crawler->filter('#connexion')->attr('data-login-panel-open-value'));
 
         $this->client->request('GET', '/account');
@@ -71,10 +70,6 @@ final class LoginTest extends WebTestCase
         self::assertResponseRedirects('/');
     }
 
-    /**
-     * Cloudflare en panne : la connexion passe, seules les limites de débit
-     * protègent le formulaire.
-     */
     public function testLoginGoesThroughWhenCloudflareIsDown(): void
     {
         $this->logIn(self::EMAIL, UserFactory::DEFAULT_PASSWORD, turnstileToken: TurnstileSiteverifyMock::OUTAGE_TOKEN);
@@ -82,15 +77,8 @@ final class LoginTest extends WebTestCase
         self::assertResponseRedirects('/devices');
     }
 
-    /**
-     * Le captcha est vérifié après la limite de débit : un captcha raté
-     * consomme un des 5 essais, et la limite atteinte refuse même un envoi
-     * complet, sans appeler Cloudflare.
-     */
     public function testFailedTurnstileChecksCountTowardsTheLoginLimit(): void
     {
-        // Le compteur vit en mémoire dans le conteneur : il doit survivre
-        // d'une requête à l'autre.
         $this->client->disableReboot();
 
         for ($attempt = 1; $attempt <= 5; ++$attempt) {
@@ -106,9 +94,6 @@ final class LoginTest extends WebTestCase
         self::assertResponseRedirects('/');
     }
 
-    /**
-     * Sans JavaScript, le widget n'ajoute pas le champ du jeton.
-     */
     public function testLoginWithoutTurnstileTokenIsRefused(): void
     {
         $crawler = $this->client->request('GET', '/');
@@ -196,9 +181,6 @@ final class LoginTest extends WebTestCase
         self::assertResponseIsSuccessful();
     }
 
-    /**
-     * Renvoyé vers la vitrine, le visiteur y trouve le panneau de connexion ouvert.
-     */
     public function testAnonymousVisitorIsSentToTheShowcaseWithTheLoginPanelOpen(): void
     {
         $this->client->request('GET', '/account');
@@ -207,7 +189,6 @@ final class LoginTest extends WebTestCase
         $crawler = $this->client->followRedirect();
         self::assertSame('true', $crawler->filter('#connexion')->attr('data-login-panel-open-value'));
 
-        // Une seule fois : revenir sur la vitrine ensuite ne le rouvre plus.
         $crawler = $this->client->request('GET', '/');
         self::assertSame('false', $crawler->filter('#connexion')->attr('data-login-panel-open-value'));
     }

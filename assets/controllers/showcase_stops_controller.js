@@ -1,11 +1,6 @@
 /* stimulusFetch: 'lazy' */
 import { Controller } from '@hotwired/stimulus';
 
-/*
- * « Plusieurs arrêts sur un écran » : le nom de l'arrêt affiché s'allume, et
- * la barre se remplit pendant la durée d'un écran. L'écran de la vitrine
- * annonce chaque changement (showcase_screen_controller.js).
- */
 export default class extends Controller {
     static targets = ['frame', 'stop', 'bar'];
 
@@ -30,7 +25,6 @@ export default class extends Controller {
     #show(index) {
         this.stopTargets.forEach((stop, position) => stop.classList.toggle('is-shown', position === index));
 
-        // La CSP refuse les attributs style, pas le CSSOM.
         const bar = this.barTarget;
         bar.style.transition = 'none';
         bar.style.width = '0';

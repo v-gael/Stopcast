@@ -28,19 +28,12 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         parent::__construct($registry, User::class);
     }
 
-    /**
-     * Compte d'un email saisi, quelles que soient sa casse et les espaces
-     * autour : connexion, « Se souvenir de moi » et mot de passe oublié.
-     */
     public function loadUserByIdentifier(string $identifier): ?User
     {
         return $this->findOneBy(['email' => EmailNormalizer::normalize($identifier)]);
     }
 
     /**
-     * Tous les comptes, du plus récent au plus ancien, avec le nombre de leurs
-     * dispositifs compté dans la même requête.
-     *
      * @return list<array{user: User, deviceCount: int}>
      */
     public function findAllWithDeviceCount(): array
@@ -59,10 +52,6 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     }
 
     /**
-     * Comptes en attente dont la dernière invitation a expiré avant
-     * $invitationExpiredBefore, ou qui n'en ont aucune et ont été créés avant
-     * $createdBefore.
-     *
      * @return list<User>
      */
     public function findPendingToPurge(\DateTimeImmutable $invitationExpiredBefore, \DateTimeImmutable $createdBefore): array
@@ -83,10 +72,6 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     }
 
     /**
-     * Comptes activés sans activité depuis $activeBefore et pas encore
-     * avertis. L'activité est la dernière connexion, ou la création pour un
-     * compte jamais connecté.
-     *
      * @return list<User>
      */
     public function findInactiveToWarn(\DateTimeImmutable $activeBefore): array
@@ -101,9 +86,6 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     }
 
     /**
-     * Comptes activés sans activité depuis $activeBefore et avertis avant
-     * $warnedBefore.
-     *
      * @return list<User>
      */
     public function findInactiveToDelete(\DateTimeImmutable $activeBefore, \DateTimeImmutable $warnedBefore): array
@@ -118,12 +100,8 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         return $users;
     }
 
-    /**
-     * Administrateurs activés : un compte en attente n'administre rien.
-     */
     public function countActiveAdmins(): int
     {
-        // DQL ne lit pas dans une colonne JSON.
         $count = $this->getEntityManager()->getConnection()->fetchOne(
             'SELECT COUNT(*) FROM app_user WHERE password IS NOT NULL AND roles::jsonb @> :role',
             ['role' => json_encode([Role::Admin->value], \JSON_THROW_ON_ERROR)],
@@ -133,13 +111,10 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     }
 
     /**
-     * Emails des administrateurs activés, dans l'ordre de création des comptes.
-     *
      * @return list<string>
      */
     public function findActiveAdminEmails(): array
     {
-        // DQL ne lit pas dans une colonne JSON.
         /** @var list<string> $emails */
         $emails = $this->getEntityManager()->getConnection()->fetchFirstColumn(
             'SELECT email FROM app_user WHERE password IS NOT NULL AND roles::jsonb @> :role ORDER BY created_at, id',
@@ -149,9 +124,6 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         return $emails;
     }
 
-    /**
-     * Rehache le mot de passe à la connexion quand l'algorithme a changé.
-     */
     public function upgradePassword(PasswordAuthenticatedUserInterface $user, string $newHashedPassword): void
     {
         if (!$user instanceof User) {
