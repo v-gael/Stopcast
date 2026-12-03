@@ -25,7 +25,7 @@ ENV COMPOSER_ALLOW_SUPERUSER=1 \
 # busybox 1.37.0-r31 (CVE-2026-140044), corrigée en 1.37.0-r32. À chaque PR de
 # Dependabot qui change le digest, lire les versions de la nouvelle base
 # (docker run --rm --entrypoint apk dunglas/frankenphp:<étiquette>@<digest>
-# info -v libxml2 openssl libcrypto3 libssl3 busybox busybox-binsh ssl_client)
+# list -I libxml2 openssl libcrypto3 libssl3 busybox busybox-binsh ssl_client)
 # et retirer chaque paquet de cette mise à jour dès qu'elle livre sa version
 # corrigée ou plus.
 RUN apk add --no-cache \
