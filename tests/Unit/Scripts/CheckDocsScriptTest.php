@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Scripts;
 
+use App\Tests\Support\ScriptTestTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
@@ -11,18 +12,12 @@ use Symfony\Component\Process\Process;
 
 final class CheckDocsScriptTest extends TestCase
 {
-    private string $repository;
+    use ScriptTestTrait;
 
     protected function setUp(): void
     {
-        $this->repository = sys_get_temp_dir().'/check-docs-'.bin2hex(random_bytes(6));
-        new Process(['git', 'init', '--quiet', $this->repository])->mustRun();
+        $this->createGitRepository();
         $this->write('Makefile', "check: ## Contrôles\n\tbin/check\n\nup:\n\tdocker compose up -d\n");
-    }
-
-    protected function tearDown(): void
-    {
-        new Filesystem()->remove($this->repository);
     }
 
     public function testAcceptsADocumentationWhoseReferencesExist(): void
@@ -168,7 +163,7 @@ final class CheckDocsScriptTest extends TestCase
 
     public function testFailsWithoutAMakefile(): void
     {
-        new Filesystem()->remove($this->repository.'/Makefile');
+        new Filesystem()->remove($this->directory.'/Makefile');
         $this->write('README.md', "`make up`.\n");
 
         $process = $this->check();
@@ -219,16 +214,8 @@ final class CheckDocsScriptTest extends TestCase
         ], explode("\n", trim($process->getOutput())));
     }
 
-    private function write(string $path, string $content): void
-    {
-        new Filesystem()->dumpFile($this->repository.'/'.$path, $content);
-    }
-
     private function check(): Process
     {
-        $process = new Process([\dirname(__DIR__, 3).'/bin/check-docs', $this->repository]);
-        $process->run();
-
-        return $process;
+        return $this->runScript('check-docs', [$this->directory]);
     }
 }

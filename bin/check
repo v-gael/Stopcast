@@ -65,6 +65,7 @@ usage() {
 
 check_lint() {
     run 'Composer validate' composer validate --strict
+    run 'Versions de Symfony' bin/check-symfony-version
     run 'Dépendances' vendor/bin/composer-dependency-analyser
     run 'Lint doc' bin/check-docs
     run 'Commentaires' bin/check-comments
