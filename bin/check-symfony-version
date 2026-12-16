@@ -1,0 +1,49 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+const OWN_RELEASE_CYCLE = '#^symfony/(.+-contracts|polyfill-.+|ux-.+|flex|maker-bundle|monolog-bundle|panther|stimulus-bundle)$#';
+
+function fail(string $message): never
+{
+    fwrite(\STDERR, $message."\n");
+    exit(2);
+}
+
+/**
+ * @return array<mixed>
+ */
+function readJson(string $path): array
+{
+    $content = is_file($path) ? json_decode((string) file_get_contents($path), true) : null;
+
+    return is_array($content) ? $content : fail("$path est absent ou illisible.");
+}
+
+$root = rtrim($argv[1] ?? dirname(__DIR__), '/');
+
+/** @var array{extra?: array{symfony?: array{require?: string}}} $manifest */
+$manifest = readJson($root.'/composer.json');
+$requirement = $manifest['extra']['symfony']['require'] ?? '';
+if (1 !== preg_match('/^(\d+\.\d+)\.\*$/', $requirement, $match)) {
+    fail("extra.symfony.require de composer.json doit désigner une version mineure, comme « 8.1.* » (lu : « $requirement »).");
+}
+$prefix = $match[1].'.';
+
+/** @var array{packages: list<array{name: string, version: string}>, packages-dev: list<array{name: string, version: string}>} $lock */
+$lock = readJson($root.'/composer.lock');
+
+$mismatched = [];
+foreach ([...$lock['packages'], ...$lock['packages-dev']] as ['name' => $name, 'version' => $version]) {
+    if (str_starts_with($name, 'symfony/') && 1 !== preg_match(OWN_RELEASE_CYCLE, $name) && !str_starts_with(ltrim($version, 'v'), $prefix)) {
+        $mismatched[] = "$name $version";
+    }
+}
+
+if ([] !== $mismatched) {
+    echo "composer.lock contient des composants Symfony hors de $requirement (extra.symfony.require de composer.json) :\n";
+    echo '  ', implode("\n  ", $mismatched), "\n";
+    echo "Refaire la mise à jour par Flex : make composer c=\"update\" (docs/developpement.md, « Mettre à jour les dépendances »).\n";
+    exit(1);
+}
