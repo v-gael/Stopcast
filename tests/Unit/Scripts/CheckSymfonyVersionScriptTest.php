@@ -4,24 +4,14 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Scripts;
 
+use App\Tests\Support\ScriptTestTrait;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 
 final class CheckSymfonyVersionScriptTest extends TestCase
 {
-    private string $project;
-
-    protected function setUp(): void
-    {
-        $this->project = sys_get_temp_dir().'/check-symfony-version-'.bin2hex(random_bytes(6));
-    }
-
-    protected function tearDown(): void
-    {
-        new Filesystem()->remove($this->project);
-    }
+    use ScriptTestTrait;
 
     public function testNamesTheComponentsOfAnotherMinorVersion(): void
     {
@@ -90,7 +80,7 @@ final class CheckSymfonyVersionScriptTest extends TestCase
 
     private function require(string $version): void
     {
-        $this->write('composer.json', ['extra' => ['symfony' => ['require' => $version]]]);
+        $this->writeJson('composer.json', ['extra' => ['symfony' => ['require' => $version]]]);
     }
 
     /**
@@ -99,7 +89,7 @@ final class CheckSymfonyVersionScriptTest extends TestCase
      */
     private function lock(array $packages, array $devPackages = []): void
     {
-        $this->write('composer.lock', ['packages' => $this->entries($packages), 'packages-dev' => $this->entries($devPackages)]);
+        $this->writeJson('composer.lock', ['packages' => $this->entries($packages), 'packages-dev' => $this->entries($devPackages)]);
     }
 
     /**
@@ -120,16 +110,13 @@ final class CheckSymfonyVersionScriptTest extends TestCase
     /**
      * @param array<string, mixed> $content
      */
-    private function write(string $file, array $content): void
+    private function writeJson(string $file, array $content): void
     {
-        new Filesystem()->dumpFile($this->project.'/'.$file, json_encode($content, \JSON_THROW_ON_ERROR));
+        $this->write($file, json_encode($content, \JSON_THROW_ON_ERROR));
     }
 
     private function check(): Process
     {
-        $process = new Process([\dirname(__DIR__, 3).'/bin/check-symfony-version', $this->project]);
-        $process->run();
-
-        return $process;
+        return $this->runScript('check-symfony-version', [$this->directory]);
     }
 }
