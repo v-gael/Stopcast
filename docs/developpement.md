@@ -376,7 +376,7 @@ Le même workflow fait échouer, par son check « Titre de PR » (`bin/check-pr`
 
 Pour une `release/X.Y.Z` ou une `hotfix/X.Y.Z`, `X.Y.Z` est une version SemVer sans préfixe, le tag `vX.Y.Z` n'existe pas encore et la version dépasse le plus grand tag `v*` ; pour un hotfix, seul le patch monte. Sans aucun tag, toute version passe. Pour essayer un titre en local : `PR_BASE=main PR_HEAD=release/0.3.0 PR_TITLE='chore(release): v0.3.0' bin/check-pr < /dev/null` (les tags, un par ligne, sur l'entrée standard). Le check est requis par les rulesets de `main` et `develop`.
 
-Ce workflow se déclenche en `pull_request_target`, donc depuis sa version sur la branche par défaut, `main`, et il y prend aussi `bin/check-pr` : une modification de l'un ou de l'autre n'agit qu'une fois mergée sur `main`.
+Ce workflow se déclenche en `pull_request_target`, donc depuis sa version sur la branche par défaut, `main`, et il y prend aussi `bin/check-pr` : une modification de l'un ou de l'autre n'agit qu'une fois mergée sur `main`. GitHub bloque par défaut cet événement sur les dépôts publics : une règle du dépôt (Settings → Actions → Policies, « Label de release : pull_request_target ») l'autorise pour ce seul workflow. Sans elle, il échoue au démarrage (`startup_failure`) et le check « Titre de PR », requis, reste en attente sur toutes les PR. Si le workflow change de nom de fichier, mettre à jour le chemin dans la règle.
 
 ### Corriger la prod en urgence
 
