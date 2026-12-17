@@ -210,7 +210,7 @@ services:
   # (bin/check-compose vérifie qu'elles restent égales). Le mot de passe passe
   # par \getenv, jamais sur une ligne de commande.
   exporter-role:
-    image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    image: postgres:16-alpine@sha256:32d89e53fae4fdd5b1dfc4d5b3bab30ddc63bc11828467ac89f80e4fcb9ae585
     logging: *logging
     mem_limit: 64m
     environment:
@@ -269,7 +269,7 @@ services:
   # Alloy, sous l'utilisateur exporter de Redis (compose.yaml), qui ne lit aucune
   # clé.
   redis-exporter:
-    image: oliver006/redis_exporter:v1.99.0@sha256:2c0cdc2452096b5af460d870e72fa6ee2ebb971780f443a616885685d2c0ebad
+    image: oliver006/redis_exporter:v1.100.0@sha256:726d1dfe7f19aba7118541081a4991e367f6e6fda012756ab3cea3a3a9852ea9
     restart: unless-stopped
     logging: *logging
     environment:
