@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Scripts;
 
+use App\Tests\Support\ScriptTestTrait;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 
 final class CheckEnvScriptTest extends TestCase
 {
+    use ScriptTestTrait;
+
     private const string EXAMPLE = <<<'ENV'
         # Modèle
         APP_SECRET=            # à générer
@@ -17,21 +19,6 @@ final class CheckEnvScriptTest extends TestCase
         REDIS_PASSWORD=modèle-de-test
         MAILER_DSN=
         ENV;
-
-    private const string SCRIPT = __DIR__.'/../../../bin/check-env';
-
-    private string $directory;
-
-    protected function setUp(): void
-    {
-        $this->directory = sys_get_temp_dir().'/check-env-'.bin2hex(random_bytes(4));
-        mkdir($this->directory);
-    }
-
-    protected function tearDown(): void
-    {
-        new Filesystem()->remove($this->directory);
-    }
 
     public function testPassesWhenEveryVariableOfTheExampleIsSet(): void
     {
@@ -109,7 +96,7 @@ final class CheckEnvScriptTest extends TestCase
 
     public function testFailsWhenTheExampleDefinesNoVariable(): void
     {
-        $process = $this->runScript([$this->write('env', "APP_SECRET=s3cr3t-app\n"), $this->write('example', "# rien\n")]);
+        $process = $this->checkFiles([$this->write('env', "APP_SECRET=s3cr3t-app\n"), $this->write('example', "# rien\n")]);
 
         self::assertSame(2, $process->getExitCode());
         self::assertStringContainsString('example', $process->getErrorOutput());
@@ -117,7 +104,7 @@ final class CheckEnvScriptTest extends TestCase
 
     public function testFailsWhenTheFileIsMissing(): void
     {
-        $process = $this->runScript([$this->directory.'/absent', $this->write('example', self::EXAMPLE)]);
+        $process = $this->checkFiles([$this->directory.'/absent', $this->write('example', self::EXAMPLE)]);
 
         self::assertSame(2, $process->getExitCode());
         self::assertStringContainsString('absent', $process->getErrorOutput());
@@ -129,29 +116,19 @@ final class CheckEnvScriptTest extends TestCase
      */
     private function check(string $content, array $environment = [], array $compose = []): Process
     {
-        return $this->runScript([$this->write('env', $content), $this->write('example', self::EXAMPLE), ...$compose], $environment);
+        return $this->checkFiles([$this->write('env', $content), $this->write('example', self::EXAMPLE), ...$compose], $environment);
     }
 
     /**
      * @param list<string>          $arguments
      * @param array<string, string> $environment
      */
-    private function runScript(array $arguments, array $environment = []): Process
+    private function checkFiles(array $arguments, array $environment = []): Process
     {
-        $process = new Process(
-            [self::SCRIPT, ...$arguments],
-            env: $environment + ['REDIS_PASSWORD' => false, 'MAILER_DSN' => false, 'APP_SECRET' => false, 'POSTGRES_USER' => false],
+        return $this->runScript(
+            'check-env',
+            $arguments,
+            $environment + ['REDIS_PASSWORD' => false, 'MAILER_DSN' => false, 'APP_SECRET' => false, 'POSTGRES_USER' => false],
         );
-        $process->run();
-
-        return $process;
-    }
-
-    private function write(string $name, string $content): string
-    {
-        $path = $this->directory.'/'.$name;
-        file_put_contents($path, $content);
-
-        return $path;
     }
 }

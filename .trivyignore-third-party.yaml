@@ -4,38 +4,65 @@
 # raison et expire à sa date de revue : le scan la signale de nouveau ensuite.
 
 vulnerabilities:
-  # libxml2 2.13.9-r2 de postgres:16-alpine, corrigée en 2.13.9-r5, que l'image
-  # du jour (Alpine 3.24.4) ne livre pas encore. PostgreSQL ne se sert de
-  # libxml2 que pour le type xml et les fonctions XML, que Stopcast n'utilise
-  # pas, et la base n'est joignable que depuis le réseau Docker de la pile.
-  # Suivi : ticket image-vulnerabilities/05 ; à retirer avec le nouveau digest.
-  - id: CVE-2026-11979
-    statement: libxml2 de postgres, XML inutilisé (image-vulnerabilities/05)
-    expired_at: 2026-12-12
-  - id: CVE-2026-86138
-    statement: libxml2 de postgres, XML inutilisé (image-vulnerabilities/05)
-    expired_at: 2026-12-12
-  - id: CVE-2026-86139
-    statement: libxml2 de postgres, XML inutilisé (image-vulnerabilities/05)
-    expired_at: 2026-12-12
-  - id: CVE-2026-86140
-    statement: libxml2 de postgres, XML inutilisé (image-vulnerabilities/05)
-    expired_at: 2026-12-12
-  - id: CVE-2026-86142
-    statement: libxml2 de postgres, XML inutilisé (image-vulnerabilities/05)
-    expired_at: 2026-12-12
-  - id: CVE-2026-86143
-    statement: libxml2 de postgres, XML inutilisé (image-vulnerabilities/05)
-    expired_at: 2026-12-12
-  - id: CVE-2026-86144
-    statement: libxml2 de postgres, XML inutilisé (image-vulnerabilities/05)
-    expired_at: 2026-12-12
+  # busybox 1.37.0-r30 de redis:8-alpine, corrigée en 1.37.0-r31, que l'image du
+  # jour ne livre pas encore. La faille touche le serveur HTTP de busybox, que ce
+  # conteneur ne lance pas. Suivi : ticket image-vulnerabilities/07 ; à retirer
+  # avec le nouveau digest.
+  - id: CVE-2026-140044
+    statement: busybox de redis, serveur HTTP inutilisé (image-vulnerabilities/07)
+    expired_at: 2027-01-06
 
-  # OpenSSL (libcrypto3, libssl3) 3.5.9-r0 de postgres:16-alpine, corrigée en
-  # 3.5.9-r2, que l'image du jour ne livre pas encore. La faille touche la
-  # gestion de QUIC, que PostgreSQL n'utilise pas, et la base n'est joignable
-  # que depuis le réseau Docker de la pile. Suivi : ticket
-  # image-vulnerabilities/06 ; à retirer avec le nouveau digest.
-  - id: CVE-2026-124709
-    statement: OpenSSL de postgres, QUIC inutilisé (image-vulnerabilities/06)
-    expired_at: 2026-12-12
+  # busybox 1.37.0-r30 de redis:8-alpine, corrigée en 1.37.0-r32, que l'image du
+  # jour ne livre pas encore. La faille touche le shell de busybox quand il
+  # exécute un script piégé : ce conteneur ne lance que la commande de
+  # compose.yaml, son point d'entrée et son healthcheck. Suivi : ticket
+  # image-vulnerabilities/07 ; à retirer avec le nouveau digest.
+  - id: CVE-2026-38754
+    statement: busybox de redis, aucun script externe exécuté (image-vulnerabilities/07)
+    expired_at: 2027-01-06
+
+  # Binaire de postgres-exporter v0.21.1, dernière version, compilé avec Go 1.27.4
+  # et golang.org/x/net 0.62.0. Corrigées en Go 1.27.5, et en golang.org/x/net
+  # 0.64.0 pour CVE-2026-97044 et CVE-2026-97047. `paths` limite ces entrées à ce
+  # binaire. Suivi : ticket image-vulnerabilities/11 ; à retirer avec la version
+  # qui les corrige.
+
+  # Noms d'hôte Unicode convertis par le client HTTP de Go : l'exporter n'envoie
+  # aucune requête HTTP.
+  - id: CVE-2026-97044
+    paths: [bin/postgres_exporter]
+    statement: postgres-exporter, aucun client HTTP (image-vulnerabilities/11)
+    expired_at: 2027-01-06
+
+  # Trailers renvoyés en grand nombre par un serveur derrière ReverseProxy :
+  # l'exporter n'est pas un proxy.
+  - id: CVE-2026-97047
+    paths: [bin/postgres_exporter]
+    statement: postgres-exporter, aucun ReverseProxy (image-vulnerabilities/11)
+    expired_at: 2027-01-06
+
+  # Analyse des formulaires, ATTEIGNABLE : /debug/pprof/, servi sans
+  # authentification sur le port 9187, passe par ce code. Risque accepté : le port
+  # n'est pas publié, seuls les conteneurs des réseaux default et observability le
+  # joignent, et la mémoire est bornée (mem_limit de compose.prod.yaml). Au pire,
+  # l'exporter redémarre et des métriques manquent.
+  - id: CVE-2026-97048
+    paths: [bin/postgres_exporter]
+    statement: postgres-exporter, atteignable par pprof depuis les réseaux Docker du serveur seulement, au pire un redémarrage (image-vulnerabilities/11)
+    expired_at: 2027-01-06
+  - id: CVE-2026-97049
+    paths: [bin/postgres_exporter]
+    statement: postgres-exporter, atteignable par pprof depuis les réseaux Docker du serveur seulement, au pire un redémarrage (image-vulnerabilities/11)
+    expired_at: 2027-01-06
+
+  # Décodage de JSON piégé : l'exporter ne décode pas de JSON.
+  - id: CVE-2026-97050
+    paths: [bin/postgres_exporter]
+    statement: postgres-exporter, aucun JSON décodé (image-vulnerabilities/11)
+    expired_at: 2027-01-06
+
+  # Client HTTP de Go passant par un proxy https:// : aucun client HTTP ici.
+  - id: CVE-2026-97053
+    paths: [bin/postgres_exporter]
+    statement: postgres-exporter, aucun client HTTP (image-vulnerabilities/11)
+    expired_at: 2027-01-06

@@ -86,7 +86,7 @@ jobs:
       contents: read
       packages: read
     steps:
-      # Pour .trivyignore, s'il existe.
+      # Pour .trivyignore-app.yaml.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -103,6 +103,8 @@ jobs:
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ghcr.io/v-gael/stopcast:latest
+          # Les mêmes exceptions que le job `image` de ci.yml.
+          trivyignores: .trivyignore-app.yaml
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: '1'
@@ -156,7 +158,7 @@ jobs:
           image-ref: ${{ matrix.ref }}
           # Exceptions propres aux images tierces, chacune avec sa raison et sa
           # date d'expiration (docs/exploitation.md, « Scan des failles »). Ce
-          # job ne lit pas .trivyignore, qui vaut pour l'image applicative.
+          # job ne lit pas .trivyignore-app.yaml, propre à l'image applicative.
           trivyignores: .trivyignore-third-party.yaml
           severity: CRITICAL,HIGH
           ignore-unfixed: true
@@ -164,6 +166,5 @@ jobs:
           # gosu (image postgres) ne sert qu'au démarrage, pour lancer le
           # serveur sous l'utilisateur postgres : Trivy y signale chaque faille
           # de la bibliothèque standard Go qui l'a compilé, même dans l'image du
-          # jour. Écarté ici seulement : .trivyignore vaut aussi pour l'image
-          # applicative, dont FrankenPHP est un binaire Go.
+          # jour.
           skip-files: usr/local/bin/gosu

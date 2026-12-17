@@ -4,24 +4,18 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Scripts;
 
+use App\Tests\Support\ScriptTestTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 
 final class CheckCommentsScriptTest extends TestCase
 {
-    private string $repository;
+    use ScriptTestTrait;
 
     protected function setUp(): void
     {
-        $this->repository = sys_get_temp_dir().'/check-comments-'.bin2hex(random_bytes(6));
-        new Process(['git', 'init', '--quiet', $this->repository])->mustRun();
-    }
-
-    protected function tearDown(): void
-    {
-        new Filesystem()->remove($this->repository);
+        $this->createGitRepository();
     }
 
     public function testAcceptsCodeWithoutComments(): void
@@ -138,17 +132,12 @@ final class CheckCommentsScriptTest extends TestCase
         self::assertSame(['templates/icon.html.twig' => 1], $this->baseline());
     }
 
-    private function write(string $path, string $content): void
-    {
-        new Filesystem()->dumpFile($this->repository.'/'.$path, $content);
-    }
-
     /**
      * @return array<mixed>
      */
     private function baseline(): array
     {
-        $baseline = json_decode((string) file_get_contents($this->repository.'/comments-baseline.json'), true, flags: \JSON_THROW_ON_ERROR);
+        $baseline = json_decode((string) file_get_contents($this->directory.'/comments-baseline.json'), true, flags: \JSON_THROW_ON_ERROR);
         self::assertIsArray($baseline);
 
         return $baseline;
@@ -156,9 +145,6 @@ final class CheckCommentsScriptTest extends TestCase
 
     private function check(string ...$options): Process
     {
-        $process = new Process([\dirname(__DIR__, 3).'/bin/check-comments', $this->repository, ...$options]);
-        $process->run();
-
-        return $process;
+        return $this->runScript('check-comments', [$this->directory, ...array_values($options)]);
     }
 }
