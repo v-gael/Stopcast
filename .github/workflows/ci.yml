@@ -203,12 +203,13 @@ jobs:
       - name: Contrôler la taille de l'image
         run: bin/check-image-size "$IMAGE:$GITHUB_SHA"
 
-      # Mêmes seuils que le scan quotidien d'audit.yml. Exceptions éventuelles :
-      # .trivyignore, chaque entrée avec sa raison.
+      # Mêmes seuils que le scan quotidien d'audit.yml. Exceptions, chacune
+      # avec sa raison et sa date d'expiration : .trivyignore-app.yaml.
       - name: Scanner l'image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ env.IMAGE }}:${{ github.sha }}
+          trivyignores: .trivyignore-app.yaml
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: '1'
