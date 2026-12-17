@@ -11,3 +11,12 @@ vulnerabilities:
   - id: CVE-2026-140044
     statement: busybox de redis, serveur HTTP inutilisé (image-vulnerabilities/07)
     expired_at: 2027-01-06
+
+  # busybox 1.37.0-r30 de redis:8-alpine, corrigée en 1.37.0-r32, que l'image du
+  # jour ne livre pas encore. La faille touche le shell de busybox quand il
+  # exécute un script piégé : ce conteneur ne lance que la commande de
+  # compose.yaml, son point d'entrée et son healthcheck. Suivi : ticket
+  # image-vulnerabilities/07 ; à retirer avec le nouveau digest.
+  - id: CVE-2026-38754
+    statement: busybox de redis, aucun script externe exécuté (image-vulnerabilities/07)
+    expired_at: 2027-01-06
