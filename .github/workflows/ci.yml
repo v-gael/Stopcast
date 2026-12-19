@@ -154,8 +154,37 @@ jobs:
       - name: Analyser les scripts et les workflows
         run: bin/check-scripts
 
+  # Dit au job image si une PR vers develop change le Dockerfile. Le job tourne
+  # aussi sur main, sans rien y chercher : sauté, il ferait sauter deploy, qui
+  # en dépend à travers image.
+  changes:
+    name: Fichiers modifiés
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      dockerfile_changed: ${{ steps.files.outputs.dockerfile_changed }}
+    steps:
+      - name: Chercher le Dockerfile
+        id: files
+        if: github.event_name == 'pull_request' && github.base_ref == 'develop'
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          files=$(gh api --paginate "repos/$GH_REPO/pulls/$PR_NUMBER/files" --jq '.[].filename')
+          if grep -qx Dockerfile <<< "$files"; then
+            echo 'Dockerfile modifié : image de production à construire.'
+            echo 'dockerfile_changed=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'Dockerfile inchangé.'
+          fi
+
   # Construit l'image de prod en même temps que les contrôles, contrôle sa
-  # taille (bin/check-image-size) et la scanne avec Trivy : sur une PR vers main
+  # taille (bin/check-image-size) et la scanne avec Trivy : sur une PR vers
+  # develop qui change le Dockerfile, pour qu'une image cassée se voie avant la
+  # release (check non requis, sauté sur les autres PR) ; sur une PR vers main
   # (release ou hotfix), pour qu'une faille arrête la PR avant le merge ; sur
   # main, avant de la publier sur GHCR, étiquetée par le SHA du commit
   # seulement. Une image trop grosse ou une faille CRITICAL ou HIGH corrigeable
@@ -163,9 +192,15 @@ jobs:
   # l'image publiée n'est ni déployée ni étiquetée latest.
   image:
     name: Image de production
+    needs: changes
+    # !cancelled() : un échec de changes ne fait pas sauter ce check sur une PR
+    # vers main, où GitHub compterait un check requis sauté comme réussi.
     if: >-
-      (github.event_name == 'push' && github.ref == 'refs/heads/main')
-      || (github.event_name == 'pull_request' && github.base_ref == 'main')
+      !cancelled() && (
+        (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        || (github.event_name == 'pull_request' && github.base_ref == 'main')
+        || needs.changes.outputs.dockerfile_changed == 'true'
+      )
     runs-on: ubuntu-latest
     permissions:
       contents: read
