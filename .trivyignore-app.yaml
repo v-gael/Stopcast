@@ -3,47 +3,4 @@
 # Chaque entrée donne sa raison et expire à sa date de revue : le scan la signale
 # de nouveau ensuite. `paths` la limite au binaire concerné.
 
-vulnerabilities:
-  # Binaire FrankenPHP 1.14.0, compilé avec Go 1.27.4 et golang.org/x/net 0.63.0.
-  # Corrigées en Go 1.27.5, et en golang.org/x/net 0.64.0 pour CVE-2026-97044 et
-  # CVE-2026-97047. FrankenPHP 1.14.1 ne garde que ces deux-là, mais passe à
-  # Alpine 3.25 (ticket image-vulnerabilities/12). Suivi : ticket
-  # image-vulnerabilities/11 ; à retirer avec l'image de base qui les corrige.
-
-  # Conversion en ASCII d'un nom d'hôte Unicode : Caddy ne convertit que les noms
-  # de sa configuration, jamais celui d'une requête.
-  - id: CVE-2026-97044
-    paths: [usr/local/bin/frankenphp]
-    statement: FrankenPHP, seuls les noms d'hôte de notre configuration sont convertis (image-vulnerabilities/11)
-    expired_at: 2027-01-06
-
-  # Trailers renvoyés en grand nombre par un serveur derrière ReverseProxy :
-  # frankenphp/Caddyfile n'a pas de reverse_proxy.
-  - id: CVE-2026-97047
-    paths: [usr/local/bin/frankenphp]
-    statement: FrankenPHP, aucun reverse_proxy (image-vulnerabilities/11)
-    expired_at: 2027-01-06
-
-  # Analyse des formulaires par Go : PHP analyse lui-même ceux du site. Seule
-  # l'API d'admin de Caddy passe par ce code, en écoute locale au conteneur.
-  - id: CVE-2026-97048
-    paths: [usr/local/bin/frankenphp]
-    statement: FrankenPHP, formulaires du site analysés par PHP et non par Go (image-vulnerabilities/11)
-    expired_at: 2027-01-06
-  - id: CVE-2026-97049
-    paths: [usr/local/bin/frankenphp]
-    statement: FrankenPHP, formulaires du site analysés par PHP et non par Go (image-vulnerabilities/11)
-    expired_at: 2027-01-06
-
-  # Décodage de JSON piégé : Caddy ne décode que sa configuration et les requêtes
-  # de son API d'admin, en écoute locale au conteneur. PHP décode celui du site.
-  - id: CVE-2026-97050
-    paths: [usr/local/bin/frankenphp]
-    statement: FrankenPHP, aucun JSON venu du site décodé par Go (image-vulnerabilities/11)
-    expired_at: 2027-01-06
-
-  # Client HTTP de Go passant par un proxy https:// : aucun proxy n'est configuré.
-  - id: CVE-2026-97053
-    paths: [usr/local/bin/frankenphp]
-    statement: FrankenPHP, aucun proxy HTTPS configuré (image-vulnerabilities/11)
-    expired_at: 2027-01-06
+vulnerabilities: []

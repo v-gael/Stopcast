@@ -5,9 +5,9 @@
 # =============================================================================
 # Étiquette et digest : dev, CI et prod partent de la même base, et une
 # nouvelle base arrive par une PR de Dependabot. Seuls les paquets mis à jour
-# depuis les dépôts Alpine (libxml2, openssl, busybox et sqlite-libs,
-# ci-dessous) prennent la version du jour du build plutôt que celle du digest.
-FROM dunglas/frankenphp:1-php8.5-alpine@sha256:45b44e677ae199015523e2e4d4a3543cf852d15e9c2aa6dca0f441a959f749dc AS base
+# depuis les dépôts Alpine (busybox, ci-dessous) prennent la version du jour du
+# build plutôt que celle du digest.
+FROM dunglas/frankenphp:1-php8.5-alpine@sha256:1bc06e68b544a4b195fc9ca41e5720637861ce44c8d47e2cd760d3f56a7ecb00 AS base
 
 WORKDIR /app
 
@@ -18,25 +18,17 @@ ENV COMPOSER_ALLOW_SUPERUSER=1 \
 # PostgreSQL, qu'aucune extension n'utilise (pdo_pgsql ne lie que libpq) : il
 # est retiré pour ne pas livrer ses failles. apcu sert au cache système de
 # Symfony, sans appel dans le code.
-# libxml2, openssl (libcrypto3, libssl3), busybox (busybox-binsh, ssl_client)
-# et sqlite-libs sont mis à jour depuis les dépôts Alpine : l'image de base
-# livre libxml2 2.13.9-r2 (CVE-2026-86144 et suivantes), corrigée en 2.13.9-r5,
-# openssl 3.5.9-r1 (CVE-2026-124709 et CVE-2026-107494), corrigée en 3.5.10-r0,
-# busybox 1.37.0-r31 (CVE-2026-140044 et CVE-2026-38754), corrigée en
-# 1.37.0-r33, et sqlite-libs 3.53.4-r0 (CVE-2026-119373, CVE-2026-119374,
-# CVE-2026-119379 et CVE-2026-119586), corrigée en 3.54.1-r1. À chaque PR de
-# Dependabot qui change le digest, lire les versions de la nouvelle base (docker
-# run --rm --entrypoint apk dunglas/frankenphp:<étiquette>@<digest> list -I
-# libxml2 openssl libcrypto3 libssl3 busybox busybox-binsh ssl_client
-# sqlite-libs) et retirer chaque paquet de cette mise à jour dès qu'elle livre
-# sa version corrigée ou plus.
+# busybox (busybox-binsh, ssl_client) est mis à jour depuis les dépôts Alpine :
+# l'image de base livre busybox 1.38.0-r9 (CVE-2026-124747), corrigée en
+# 1.38.0-r12. À chaque PR de Dependabot qui change le digest, lire les versions
+# de la nouvelle base (docker run --rm --entrypoint apk
+# dunglas/frankenphp:<étiquette>@<digest> list -I busybox busybox-binsh
+# ssl_client) et retirer cette mise à jour dès qu'elle livre la version corrigée
+# ou plus.
 RUN apk add --no-cache \
         icu-data-full \
     && apk upgrade --no-cache \
-        libxml2 \
-        openssl libcrypto3 libssl3 \
         busybox busybox-binsh ssl_client \
-        sqlite-libs \
     && install-php-extensions \
         @composer \
         apcu \
@@ -124,9 +116,15 @@ ENV APP_ENV=prod \
 # version majeure que le serveur (image de database dans compose.yaml,
 # concordance vérifiée par bin/check-compose et bin/prod-verify) et tzdata
 # pour l'heure de Paris de supercronic.
+# Alpine 3.25 ne fournit plus postgresql16-client : il vient du dépôt community
+# d'Alpine 3.24, lu par le seul apk add du client. Sa libpq reste celle
+# d'Alpine 3.25, installée avec pdo_pgsql. Ce dépôt se retire avec la montée vers
+# une version de PostgreSQL que fournit l'Alpine de l'image de base (17 ou 18).
 ARG POSTGRES_VERSION=16
 RUN apk add --no-cache \
+        --repository https://dl-cdn.alpinelinux.org/alpine/v3.24/community \
         "postgresql${POSTGRES_VERSION}-client" \
+    && apk add --no-cache \
         restic \
         supercronic \
         tzdata
