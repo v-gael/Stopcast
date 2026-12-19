@@ -163,7 +163,7 @@ jobs:
     permissions:
       pull-requests: read
     outputs:
-      dockerfile: ${{ steps.files.outputs.dockerfile }}
+      dockerfile_changed: ${{ steps.files.outputs.dockerfile_changed }}
     steps:
       - name: Chercher le Dockerfile
         id: files
@@ -176,7 +176,7 @@ jobs:
           files=$(gh api --paginate "repos/$GH_REPO/pulls/$PR_NUMBER/files" --jq '.[].filename')
           if grep -qx Dockerfile <<< "$files"; then
             echo 'Dockerfile modifié : image de production à construire.'
-            echo 'dockerfile=true' >> "$GITHUB_OUTPUT"
+            echo 'dockerfile_changed=true' >> "$GITHUB_OUTPUT"
           else
             echo 'Dockerfile inchangé.'
           fi
@@ -199,7 +199,7 @@ jobs:
       !cancelled() && (
         (github.event_name == 'push' && github.ref == 'refs/heads/main')
         || (github.event_name == 'pull_request' && github.base_ref == 'main')
-        || needs.changes.outputs.dockerfile == 'true'
+        || needs.changes.outputs.dockerfile_changed == 'true'
       )
     runs-on: ubuntu-latest
     permissions:

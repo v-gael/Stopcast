@@ -1,9 +1,9 @@
 #!/bin/sh
 # Vérifie l'image de prod en prod locale, sur l'hôte : ce que ni `make check`
 # ni la CI n'exécutent avant main, hormis le build et le contrôle de taille,
-# que le job `image` de ci.yml lance aussi sur une PR vers develop qui modifie
-# le Dockerfile. Construit l'image `local`, contrôle sa
-# taille (bin/check-image-size), la déploie par bin/deploy (migrations
+# que le job `image` de ci.yml lance aussi sur toute PR vers main et sur une PR
+# vers develop qui modifie le Dockerfile. Construit l'image `local`, contrôle
+# sa taille (bin/check-image-size), la déploie par bin/deploy (migrations
 # comprises), contrôle les conteneurs (utilisateur, capacités, fuseau, version
 # de PHP masquée, mode worker, écriture dans var/ et dans le journal des
 # suppressions, outils et version de pg_dump de backup) puis lance
