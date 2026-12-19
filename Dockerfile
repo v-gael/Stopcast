@@ -117,12 +117,14 @@ ENV APP_ENV=prod \
 # concordance vérifiée par bin/check-compose et bin/prod-verify) et tzdata
 # pour l'heure de Paris de supercronic.
 # Alpine 3.25 ne fournit plus postgresql16-client : il vient du dépôt community
-# d'Alpine 3.24, lu par ce seul apk add. Sa libpq reste celle d'Alpine 3.25,
-# installée avec pdo_pgsql.
+# d'Alpine 3.24, lu par le seul apk add du client. Sa libpq reste celle
+# d'Alpine 3.25, installée avec pdo_pgsql. Ce dépôt se retire avec la montée vers
+# une version de PostgreSQL que fournit l'Alpine de l'image de base (17 ou 18).
 ARG POSTGRES_VERSION=16
 RUN apk add --no-cache \
         --repository https://dl-cdn.alpinelinux.org/alpine/v3.24/community \
         "postgresql${POSTGRES_VERSION}-client" \
+    && apk add --no-cache \
         restic \
         supercronic \
         tzdata
