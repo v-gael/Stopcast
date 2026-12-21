@@ -61,8 +61,11 @@ updates:
       - dependency-name: postgres
         update-types: [version-update:semver-major]
 
+  # `/` ne couvre que .github/workflows : les actions locales sont à ajouter.
   - package-ecosystem: github-actions
-    directory: /
+    directories:
+      - /
+      - /.github/actions/*
     target-branch: develop
     schedule:
       interval: weekly
