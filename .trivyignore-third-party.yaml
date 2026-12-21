@@ -21,6 +21,16 @@ vulnerabilities:
     statement: busybox de redis, aucun script externe exécuté (image-vulnerabilities/07)
     expired_at: 2027-01-06
 
+  # busybox de postgres:16-alpine (1.38.0-r9, corrigée en 1.38.0-r12) et de
+  # redis:8-alpine (1.37.0-r30, corrigée en 1.37.0-r34), que les images du jour
+  # ne livrent pas encore. La faille touche la reprise d'un téléchargement FTP
+  # par wget : ni les commandes et healthchecks des fichiers Compose, ni les
+  # points d'entrée des deux images ne lancent wget. Suivi : ticket
+  # image-vulnerabilities/07 ; à retirer quand les deux digests la corrigent.
+  - id: CVE-2026-124747
+    statement: busybox de postgres et de redis, wget jamais lancé (image-vulnerabilities/07)
+    expired_at: 2027-01-06
+
   # Binaire de postgres-exporter v0.21.1, dernière version, compilé avec Go 1.27.4
   # et golang.org/x/net 0.62.0. Corrigées en Go 1.27.5, et en golang.org/x/net
   # 0.64.0 pour CVE-2026-97044 et CVE-2026-97047. `paths` limite ces entrées à ce
