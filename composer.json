@@ -18,7 +18,7 @@
         "endroid/qr-code": "^6.4",
         "gtfs-media/gtfs-realtime-php": "^1.1",
         "nelmio/security-bundle": "^3.9.1",
-        "sentry/sentry-symfony": "^5.18.0",
+        "sentry/sentry-symfony": "^6.0.0",
         "symfony/asset": "8.1.*",
         "symfony/asset-mapper": "8.1.*",
         "symfony/clock": "8.1.*",
